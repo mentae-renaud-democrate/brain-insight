@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Insight</title>
+<meta name="description" content="Carnet de suivi de l'humeur pour les personnes bipolaires : saisie en une minute, tendances, préparation des rendez-vous.">
+<meta name="theme-color" content="#123b4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brain Insight">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#14181f,#e9edf2);--mute:light-dark(#5b6472,#9aa5b4);
+--line:light-dark(#e3e7ec,#26303b);--soft:light-dark(#f3f5f8,#18202a);
+--band:light-dark(#123b4a,#0b2a36);--bandink:#f2f7f8;--acc:#e4572e;
+--d2:#2f4b9a;--d1:#4f7fc9;--ok:#2f9e7a;--h1:#e3a21a;--h2:#d9502b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:var(--bandink)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 6px;flex-wrap:wrap}
+.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
+.top .d{opacity:.8;font-size:15px}
+.sos{margin-left:auto;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:var(--bandink);opacity:.75;padding:12px 14px;min-height:44px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{opacity:1;border-bottom-color:var(--acc)}
+main{padding:20px 0 60px}
+section[hidden]{display:none}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.08;margin:6px 0 6px;font-weight:800;letter-spacing:-.015em}
+h3{font-size:18px;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q:first-of-type{border-top:0}
+.qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qh b{font-size:17px}
+.qh span{color:var(--mute);font-size:14px}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:10px}
+.scale button{border:0;border-radius:10px;min-height:52px;font-weight:800;font-size:17px;color:#fff;opacity:.55;transition:transform .12s,opacity .12s}
+.scale button[aria-pressed=true]{opacity:1;transform:scale(1.08);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.zones{display:grid;grid-template-columns:4fr 3fr 2fr 2fr;font-size:12.5px;color:var(--mute);margin-top:6px;gap:4px}
+.zones span:nth-child(2){text-align:center}.zones span:nth-child(3){text-align:center}.zones span:last-child{text-align:right}
+.desc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--soft);min-height:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.seg button,.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700}
+.step output{font-size:28px;font-weight:800;min-width:3.2em;text-align:center}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;margin-top:8px}
+.sl output{font-weight:800;text-align:right}
+input[type=range]{width:100%;accent-color:var(--band);height:32px}
+textarea,input[type=text],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.more{background:none;border:0;color:var(--acc);font-weight:700;min-height:44px;padding:0 6px}
+.rud button{border-radius:12px}
+.alert{border-radius:14px;padding:14px 16px;margin-top:12px;border:2px solid var(--acc);background:light-dark(#fff3ef,#2a1712)}
+.alert.soft{border-color:var(--h1);background:light-dark(#fff8e8,#2a2210)}
+.alert p{margin:4px 0}
+.save{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
+.primary{background:var(--band);color:var(--bandink);border:0;border-radius:14px;padding:12px 26px;min-height:48px;font-weight:700;font-size:17px}
+.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
+.msg{color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis div{background:var(--bg);padding:14px}
+.kpis b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.kpis span{font-size:14px;color:var(--mute)}
+svg{display:block;width:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list small{display:block;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:4px}
+.t-ok{background:light-dark(#dff3ec,#12322a);color:light-dark(#1d6b52,#8fe0c4)}
+.t-w{background:light-dark(#fdeccc,#33270d);color:light-dark(#8a5a00,#f2c66b)}
+.t-a{background:light-dark(#fde0d6,#3a1a10);color:light-dark(#a33315,#ffab92)}
+.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bars .b{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bars .b i{display:block;height:100%;background:var(--band)}
+.bars small{color:var(--mute);text-align:right}
+.sum{border:1px solid var(--line);border-radius:16px;padding:20px;white-space:pre-wrap;font-size:15.5px;background:var(--soft)}
+.demo{background:var(--h1);color:#1a1200;padding:8px 0;font-size:14px;font-weight:600}
+.demo .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo button{background:#1a1200;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dl{padding:22px}
+.num{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.num b{font-size:24px;font-weight:800}
+.num a{color:inherit}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
+footer .row{margin-top:8px}
+.empty{padding:30px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
+.lock{min-height:100vh;background:var(--band);color:var(--bandink);display:flex;align-items:center;justify-content:center;padding:24px}
+.lock>div{max-width:380px;width:100%}
+.lock h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:800}
+.lock p{opacity:.9}
+.lock input{font-size:28px;letter-spacing:.4em;text-align:center;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);margin-top:8px}
+.lock .primary{background:#fff;color:var(--band);width:100%;margin-top:14px}
+.lock .sos{margin:18px 0 0;width:100%}
+.lock small{display:block;opacity:.75;margin-top:18px;font-size:13.5px}
+.lock .linkb{background:none;border:0;color:#fff;text-decoration:underline;padding:0;min-height:0;font-size:13.5px}
+.err{color:#ffc2b0;font-weight:600;min-height:1.5em}
+body:not(.locked) .lock{display:none}
+body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display:none}
+.plan label{display:block;font-weight:700;margin:18px 0 4px}
+.plan label small{display:block;font-weight:400;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<div class="lock" id="lock"><div>
+ <h1>Brain Insight</h1>
+ <p id="lockTxt">Ton carnet est protégé par un code.</p>
+ <form id="lockForm" autocomplete="off">
+  <label for="pin" id="pinLbl">Code d'accès</label>
+  <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required>
+  <div id="pin2Box" hidden><label for="pin2">Confirme ton code</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"></div>
+  <p class="err" id="lockErr" role="alert"></p>
+  <button class="primary" type="submit" id="lockBtn">Ouvrir</button>
+ </form>
+ <button class="sos" type="button" data-sos>Besoin d'aide maintenant</button>
+ <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
+ <small><button type="button" class="linkb" id="resetAll" hidden>Code oublié : tout effacer et recommencer</button></small>
+</div></div>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Brain Insight</h1><span class="d" id="today"></span><button class="sos" id="sosBtn" type="button">Besoin d'aide maintenant</button></div>
+  <nav role="tablist" aria-label="Sections">
+   <button role="tab" id="tab-jour" aria-selected="true" data-v="jour">Aujourd'hui</button>
+   <button role="tab" id="tab-tendances" aria-selected="false" data-v="tendances">Ce qui va, ce qui coince</button>
+   <button role="tab" id="tab-rdv" aria-selected="false" data-v="rdv">Préparer un rendez-vous</button>
+   <button role="tab" id="tab-plan" aria-selected="false" data-v="plan">Mon plan de sécurité</button>
+  </nav>
+ </div>
+</header>
+<div class="demo" id="demoBar" hidden><div class="wrap">Tu regardes des données d'exemple inventées, rien n'est enregistré. <button type="button" id="demoOff">Revenir à mes données</button></div></div>
+
+<main class="wrap">
+<section id="v-jour">
+ <h2>Comment ça va aujourd'hui ?</h2>
+ <p class="lead">Une minute, pas plus. Seule l'humeur est indispensable, le reste se remplit si tu as l'énergie.</p>
+ <div class="row" style="margin-top:-6px;margin-bottom:6px"><label for="dateIn" class="msg">Jour</label><input type="date" id="dateIn" style="width:auto"></div>
+
+ <div class="q">
+  <div class="qh"><b>Humeur</b><span>0 très bas · 5 stable · 10 très haut</span></div>
+  <div class="scale" id="mood"></div>
+  <div class="zones"><span>Dépression</span><span>Équilibre</span><span>Hypomanie</span><span>Manie</span></div>
+  <div class="desc" id="moodDesc">Touche le chiffre qui te ressemble le plus.</div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Sommeil de la nuit dernière</b></div>
+  <div class="row">
+   <div class="step"><button type="button" id="slMinus" aria-label="Moins une demi-heure">−</button><output id="slH">7 h</output><button type="button" id="slPlus" aria-label="Plus une demi-heure">+</button></div>
+   <div class="row seg" id="slQ" style="margin-top:0"></div>
+  </div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>En un coup d'œil</b><span>0 à 10</span></div>
+  <div id="sliders"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Émotions</b><span>autant que tu veux</span></div>
+  <div class="row" id="emo"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Déclencheurs</b><span>ce qui a pesé aujourd'hui</span></div>
+  <div class="row" id="trig"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Ce qui m'a aidé</b></div>
+  <div class="row" id="help"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Traitement</b></div>
+  <div class="row seg" id="med"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Idées noires</b><span>pensées de mort ou de suicide</span></div>
+  <div class="row seg rud" id="rud"></div>
+  <div id="rudAlert"></div>
+ </div>
+
+ <div class="q">
+  <div class="qh"><b>Un mot sur la journée</b><span>facultatif</span></div>
+  <textarea id="note" placeholder="Ce qui s'est passé, ce que j'ai remarqué…"></textarea>
+  <div class="row"><button type="button" class="chip" id="flag" aria-pressed="false">À aborder au prochain rendez-vous</button>
+   <select id="flagWho" style="width:auto" aria-label="Avec qui"><option value="">Avec n'importe quel soignant</option><option>Psychiatre</option><option>Psychologue</option><option>Infirmière</option></select></div>
+ </div>
+
+ <div class="save"><button class="primary" type="button" id="saveBtn">Enregistrer ma journée</button><span class="msg" id="saveMsg" role="status"></span></div>
+</section>
+
+<section id="v-tendances" hidden>
+ <h2 id="trendTitle">Ce qui va, ce qui coince</h2>
+ <div class="row seg" id="period"></div>
+ <div id="trendBody"></div>
+</section>
+
+<section id="v-rdv" hidden>
+ <h2>Préparer un rendez-vous</h2>
+ <p class="lead">Choisis le soignant et la période. La synthèse se construit à partir de ton suivi, tu peux la relire, ajouter tes questions puis la copier ou l'enregistrer.</p>
+ <div class="row seg" id="who"></div>
+ <div class="row"><label for="since" class="msg">Depuis le</label><input type="date" id="since" style="width:auto"></div>
+ <div class="q"><div class="qh"><b>Mes questions pour ce rendez-vous</b><span>une par ligne</span></div><textarea id="questions" placeholder="Est-ce que je peux décaler la prise du soir ?&#10;Comment gérer les réveils à 4 h ?"></textarea></div>
+ <div class="sum" id="summary" aria-live="polite"></div>
+ <div class="row"><button class="primary" type="button" id="copyBtn">Copier la synthèse</button><button class="ghost" type="button" id="dlSum">Enregistrer en fichier texte</button><span class="msg" id="copyMsg" role="status"></span></div>
+</section>
+
+<section id="v-plan" hidden class="plan">
+ <h2>Mon plan de sécurité</h2>
+ <p class="lead">À remplir à tête reposée, idéalement avec ton psychiatre ou ton infirmière. Il s'affiche quand tu appuies sur « Besoin d'aide maintenant ». Tout est enregistré automatiquement, chiffré sur ton téléphone.</p>
+ <div id="planF"></div>
+ <p class="msg" id="planMsg" role="status"></p>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <b>Mes données</b>
+ <p style="margin:4px 0" id="storeMsg">Tes saisies restent sur cet appareil, chiffrées avec ton code. Fais une sauvegarde de temps en temps.</p>
+ <div class="row">
+  <button class="ghost" type="button" id="demoOn">Voir avec des données d'exemple</button>
+  <button class="ghost" type="button" id="installBtn" hidden>Installer l'app</button>
+  <button class="ghost" type="button" id="lockNow">Verrouiller</button>
+  <button class="ghost" type="button" id="csvBtn">Exporter en tableur (CSV)</button>
+  <button class="ghost" type="button" id="jsonBtn">Sauvegarde complète (JSON)</button>
+  <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Importer une sauvegarde<input type="file" id="imp" accept=".json,application/json" hidden></label>
+ </div>
+ <p id="iosHint" hidden style="margin-top:10px">Sur iPhone : touche Partager puis « Sur l'écran d'accueil » pour installer l'app.</p>
+ <p style="margin-top:14px">Brain Insight est un carnet personnel. Il ne pose pas de diagnostic et ne remplace pas l'avis de tes soignants.</p>
+</div></footer>
+
+<dialog id="sos"><div class="dl">
+ <h2 style="font-size:28px">Tu n'es pas seul·e</h2>
+ <p>Si tu te sens en danger ou si tu penses à passer à l'acte, appelle maintenant. Ces numéros sont gratuits et ouverts jour et nuit.</p>
+ <div class="num"><span>Prévention du suicide</span><a href="tel:3114"><b>3114</b></a></div>
+ <div class="num"><span>SAMU, urgence vitale</span><a href="tel:15"><b>15</b></a></div>
+ <div class="num"><span>Urgences européennes</span><a href="tel:112"><b>112</b></a></div>
+ <div class="num"><span>SMS pour sourds et malentendants</span><b>114</b></div>
+ <div class="num"><span>SOS Amitié, écoute</span><a href="tel:0972394050"><b>09 72 39 40 50</b></a></div>
+ <div id="sosMine"></div>
+ <p style="margin-top:14px">Respire lentement, éloigne ce qui peut être dangereux et appelle une personne de confiance.</p>
+ <div class="row"><button class="ghost" type="button" id="sosPlan">Voir mon plan de sécurité</button><button class="primary" type="button" id="sosClose">Fermer</button></div>
+</div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>parse(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const fmtS=s=>parse(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const TODAY=iso(new Date());
+
+const MOOD=[
+ ['Dépression sévère','Ruminations sombres, plus rien ne bouge, tout est noir.'],
+ ['Dépression sévère','Désespoir, culpabilité, presque incapable d\'agir.'],
+ ['Dépression légère à modérée','Pensée lente, isolement, sommeil en trop ou difficile, tout est une lutte.'],
+ ['Dépression légère à modérée','Anxiété, concentration difficile, la routine rassure.'],
+ ['Équilibre','Léger retrait, un peu moins concentré·e, légère agitation.'],
+ ['Équilibre','Humeur stable, ni signe de dépression ni d\'emballement.'],
+ ['Équilibre','Bonne estime de soi, optimiste, sociable, un peu moins de sommeil.'],
+ ['Hypomanie','Très productif·ve, beaucoup d\'appels ou d\'écrits, bavard·e.'],
+ ['Hypomanie','Estime de soi gonflée, pensées et paroles rapides, multitâche qui n\'avance pas.'],
+ ['Manie','Perte de contact avec la réalité, plus de sommeil, méfiance.'],
+ ['Manie','Perte du jugement, dépenses excessives, idées délirantes.']];
+const MC=['#25307a','#2f4b9a','#4f7fc9','#5f9fcf','#3aa68a','#2f9e7a','#5fae5a','#e3a21a','#e07f1f','#d9502b','#b8321c'];
+const zone=m=>m<=3?'bas':m<=6?'eq':'haut';
+const SLQ=['Mauvaise','Moyenne','Bonne','Excellente'];
+const SL=[['energie','Énergie'],['anxiete','Anxiété'],['irrit','Irritabilité'],['stress','Stress']];
+const EMO_TOP=['Calme','Joyeux·se','Fatigué·e','Anxieux·se','Triste','Irritable','Débordé·e','Seul·e','Frustré·e','Optimiste','Coupable','Engourdi·e'];
+const EMO_MORE=['Reconnaissant·e','Fier·ère','Curieux·se','Enthousiaste','Aimant·e','Satisfait·e','Soulagé·e','En colère','Déçu·e','Honteux·se','Apeuré·e','Rejeté·e','Blessé·e','Vulnérable','Désespéré·e','Agité·e','Dispersé·e','Confus·e','Ennuyé·e','Stressé·e'];
+const TRIG=['Travail','Famille','Couple','Social','Conflit','Finances','Santé','Fatigue','Échéances','Rejet','Solitude','Alcool','Caféine','Écrans tard','Actualités','Voyage','Météo','Souvenir','Inconnu'];
+const HELP=['Marche','Sport','Respiration','Méditation','Musique','Temps dehors','Amis','Journal','Lecture','Créatif','Repos','Thérapie'];
+const MED=['Pris','Oublié en partie','Pas pris'];
+const RUD=['0 · Aucune','1 · Vulnérable, sans idée','2 · Flashs passagers','3 · Plus fréquentes','4 · Ruminations, un plan se dessine','5 · Un scénario se fixe','6 · Tout est fixé','7 · Risque de passage à l\'acte'];
+
+// ---------- stockage ----------
+// Coffre chiffré : AES-GCM 256, clé dérivée du code (PBKDF2-SHA256, 310 000 itérations). Rien ne quitte l'appareil.
+const VK='brainInsight.vault.v1';
+let store={},plan={},questions='',key=null,salt=null;
+let demo=null;
+const data=()=>demo||store;
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pin,sl){const k=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sl,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function persist(){if(!key)return;const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({entries:store,plan,questions})));
+ localStorage.setItem(VK,JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}))}
+let chain=Promise.resolve();
+const persistLocal=()=>{chain=chain.then(persist).catch(()=>{$('#storeMsg').textContent='Attention : l\'enregistrement sur cet appareil a échoué.'})};
+const saveRemote=()=>{};
+
+// ---------- état du formulaire ----------
+let f;
+function blank(date){return{date,mood:null,sleepH:7,sleepQ:null,energie:5,anxiete:3,irrit:2,stress:3,emo:[],trig:[],help:[],med:null,rud:0,note:'',flag:false,flagWho:''}}
+function load(date){f=Object.assign(blank(date),JSON.parse(JSON.stringify(data()[date]||{})));f.date=date;renderForm()}
+let t0=Date.now();
+
+function toggleBtns(el,arr,key,multi){
+ el.innerHTML=arr.map((v,i)=>`<button type="button" class="${multi?'chip':''}" data-i="${i}" aria-pressed="false">${esc(v)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=arr[+b.dataset.i];
+  if(multi){const s=new Set(f[key]);s.has(v)?s.delete(v):s.add(v);f[key]=[...s]}else f[key]=(key==='rud'?+b.dataset.i:(f[key]===v?null:v));
+  paint()};
+}
+function paintSet(el,arr,key){el.querySelectorAll('button').forEach(b=>{const v=arr[+b.dataset.i];const on=key==='rud'?f.rud===+b.dataset.i:Array.isArray(f[key])?f[key].includes(v):f[key]===v;b.setAttribute('aria-pressed',on)})}
+
+$('#mood').innerHTML=MC.map((c,i)=>`<button type="button" data-m="${i}" style="background:${c}" aria-pressed="false" aria-label="Humeur ${i}, ${MOOD[i][0]}">${i}</button>`).join('');
+$('#mood').onclick=e=>{const b=e.target.closest('button');if(!b)return;f.mood=+b.dataset.m;paint()};
+toggleBtns($('#slQ'),SLQ,'sleepQ');
+$('#sliders').innerHTML=SL.map(([k,l])=>`<div class="sl"><label for="s-${k}">${l}</label><input type="range" min="0" max="10" step="1" id="s-${k}"><output id="o-${k}"></output></div>`).join('');
+SL.forEach(([k])=>{$('#s-'+k).oninput=e=>{f[k]=+e.target.value;$('#o-'+k).textContent=f[k]}});
+let emoAll=false;
+function renderEmo(){const list=emoAll?EMO_TOP.concat(EMO_MORE):EMO_TOP;toggleBtns($('#emo'),list,'emo',true);
+ $('#emo').insertAdjacentHTML('beforeend',`<button type="button" class="more" id="emoMore">${emoAll?'Moins':'Plus d\'émotions'}</button>`);
+ $('#emoMore').onclick=e=>{e.stopPropagation();emoAll=!emoAll;renderEmo();paint()}}
+renderEmo();
+toggleBtns($('#trig'),TRIG,'trig',true);
+toggleBtns($('#help'),HELP,'help',true);
+toggleBtns($('#med'),MED,'med');
+toggleBtns($('#rud'),RUD,'rud');
+$('#slMinus').onclick=()=>{f.sleepH=Math.max(0,f.sleepH-.5);paint()};
+$('#slPlus').onclick=()=>{f.sleepH=Math.min(16,f.sleepH+.5);paint()};
+$('#note').oninput=e=>f.note=e.target.value;
+$('#flag').onclick=()=>{f.flag=!f.flag;paint()};
+$('#flagWho').onchange=e=>f.flagWho=e.target.value;
+$('#dateIn').max=TODAY;
+$('#dateIn').onchange=e=>{if(e.target.value){load(e.target.value);t0=Date.now()}};
+
+function paint(){
+ $('#mood').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===f.mood));
+ $('#moodDesc').innerHTML=f.mood==null?'Touche le chiffre qui te ressemble le plus.':`<b>${f.mood} · ${esc(MOOD[f.mood][0])}</b> · ${esc(MOOD[f.mood][1])}`;
+ $('#slH').textContent=String(f.sleepH).replace('.',',')+' h';
+ paintSet($('#slQ'),SLQ,'sleepQ');
+ SL.forEach(([k])=>{$('#s-'+k).value=f[k];$('#o-'+k).textContent=f[k]});
+ paintSet($('#emo'),emoAll?EMO_TOP.concat(EMO_MORE):EMO_TOP,'emo');
+ paintSet($('#trig'),TRIG,'trig');paintSet($('#help'),HELP,'help');paintSet($('#med'),MED,'med');paintSet($('#rud'),RUD,'rud');
+ $('#flag').setAttribute('aria-pressed',f.flag);
+ $('#rudAlert').innerHTML=f.rud>=5?`<div class="alert"><p><b>Merci de l'avoir noté. Ce que tu traverses est sérieux et tu mérites de l'aide tout de suite.</b></p><p>Appelle le <b>3114</b> (prévention du suicide, 24 h/24) ou le <b>15</b>. Si tu peux, préviens une personne de confiance et éloigne ce qui pourrait te mettre en danger.</p><div class="row"><button type="button" class="primary" data-sos>Voir les numéros et mon plan</button></div></div>`
+  :f.rud>=3?`<div class="alert soft"><p><b>Ces pensées comptent, et en parler aide.</b></p><p>Pense à en parler à ton psychiatre ou à ton infirmière rapidement. Le <b>3114</b> répond aussi jour et nuit, même juste pour parler.</p><div class="row"><button type="button" class="ghost" data-sos>Mon plan de sécurité</button></div></div>`:'';
+ const ex=data()[f.date];
+ $('#saveBtn').textContent=ex?'Mettre à jour ma journée':'Enregistrer ma journée';
+}
+function renderForm(){$('#dateIn').value=f.date;$('#note').value=f.note;$('#flagWho').value=f.flagWho;paint()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sos]'))openSos()});
+
+$('#saveBtn').onclick=()=>{
+ if(f.mood==null){$('#saveMsg').textContent='Choisis au moins ton humeur du jour.';$('#mood').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(demo){$('#saveMsg').textContent='Mode exemple : rien n\'est enregistré.';return}
+ const e=JSON.parse(JSON.stringify(f));e.savedAt=new Date().toISOString();
+ store[e.date]=e;persistLocal();saveRemote(e);
+ const s=Math.round((Date.now()-t0)/1000);
+ $('#saveMsg').textContent=`C'est noté pour ${fmt(e.date)}${s<600?`, en ${s} s`:''}. Prends soin de toi.`;
+ paint();
+};
+
+// ---------- tendances ----------
+let per=30;
+const PER=[[14,'2 semaines'],[30,'30 jours'],[90,'3 mois']];
+$('#period').innerHTML=PER.map(([n,l])=>`<button type="button" data-n="${n}" aria-pressed="${n===per}">${l}</button>`).join('');
+$('#period').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=+b.dataset.n;$('#period').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===per));renderTrends()};
+
+function range(from,to){const d=data();return Object.values(d).filter(e=>e.date>=from&&e.date<=to&&e.mood!=null).sort((a,b)=>a.date<b.date?-1:1)}
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const r1=x=>x==null?'–':(Math.round(x*10)/10).toString().replace('.',',');
+const count=(es,k)=>{const m={};es.forEach(e=>(e[k]||[]).forEach(v=>m[v]=(m[v]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+
+function analyse(es){
+ const good=[],work=[],watch=[];
+ if(!es.length)return{good,work,watch};
+ const moods=es.map(e=>e.mood),n=es.length;
+ const eq=es.filter(e=>zone(e.mood)==='eq').length;
+ if(eq/n>=.6)good.push(['Humeur surtout stable',`${Math.round(eq/n*100)} % des jours dans la zone d'équilibre (4 à 6).`]);
+ // signaux haut
+ for(let i=1;i<es.length;i++){const a=es[i-1],b=es[i];if(a.sleepH<6&&b.sleepH<6&&(a.mood>=7||b.mood>=7)){watch.push(['Moins de sommeil et humeur qui monte',`Autour du ${fmtS(b.date)} : nuits sous 6 h avec une humeur à ${Math.max(a.mood,b.mood)}. C'est un signal à signaler à ton psychiatre.`]);break}}
+ // série basse
+ let run=0,best=0,end=null;es.forEach(e=>{run=e.mood<=3?run+1:0;if(run>best){best=run;end=e.date}});
+ if(best>=3)watch.push(['Période basse',`${best} jours d'affilée à 3 ou moins, jusqu'au ${fmtS(end)}.`]);
+ const hi=es.filter(e=>e.mood>=7).length;if(hi>=2&&!watch.some(w=>w[0].includes('sommeil')))watch.push(['Jours au-dessus de 7',`${hi} jours en zone haute sur la période.`]);
+ const rmax=Math.max(...es.map(e=>e.rud||0));if(rmax>=3)watch.unshift(['Idées noires notées',`Jusqu'à ${rmax} sur 7 sur la période. À dire à ton psychiatre ou ton infirmière.`]);
+ // sommeil
+ const sl=es.filter(e=>e.sleepH!=null);const sGood=sl.filter(e=>e.sleepH>=7&&e.sleepH<=9),sBad=sl.filter(e=>e.sleepH<6);
+ if(sGood.length>=3&&sBad.length>=2){const a=avg(sGood.map(e=>Math.abs(e.mood-5))),b=avg(sBad.map(e=>Math.abs(e.mood-5)));
+  if(b-a>=.8)work.push(['Le sommeil pèse sur ton humeur',`Après une nuit de moins de 6 h, ton humeur s'éloigne de l'équilibre (écart moyen ${r1(b)} contre ${r1(a)} après 7 à 9 h).`]);
+  else if(a<=1.2)good.push(['Les bonnes nuits te stabilisent',`Après 7 à 9 h de sommeil, ton humeur reste proche de 5.`])}
+ const sAvg=avg(sl.map(e=>e.sleepH));if(sAvg!=null&&sAvg<6.5)work.push(['Nuits courtes',`${r1(sAvg)} h par nuit en moyenne.`]);
+ else if(sAvg!=null&&sAvg>=7&&sAvg<=9)good.push(['Sommeil régulier',`${r1(sAvg)} h par nuit en moyenne.`]);
+ // déclencheurs
+ count(es,'trig').slice(0,4).forEach(([t,c])=>{if(c<3)return;const w=es.filter(e=>(e.trig||[]).includes(t)),wo=es.filter(e=>!(e.trig||[]).includes(t));
+  const d=avg(w.map(e=>e.mood))-avg(wo.map(e=>e.mood));const ax=avg(w.map(e=>e.anxiete))-avg(wo.map(e=>e.anxiete));
+  if(d<=-0.8||ax>=1.5)work.push([`Déclencheur « ${t} »`,`${c} jours. Ces jours-là, humeur ${r1(avg(w.map(e=>e.mood)))} contre ${r1(avg(wo.map(e=>e.mood)))}, anxiété ${r1(avg(w.map(e=>e.anxiete)))} contre ${r1(avg(wo.map(e=>e.anxiete)))}.`])});
+ // aides
+ count(es,'help').slice(0,5).forEach(([h,c])=>{if(c<3)return;const w=es.filter(e=>(e.help||[]).includes(h)),wo=es.filter(e=>!(e.help||[]).includes(h));
+  const ax=avg(wo.map(e=>e.anxiete))-avg(w.map(e=>e.anxiete));if(ax>=.8)good.push([`« ${h} » t'aide`,`${c} jours. Anxiété moyenne ${r1(avg(w.map(e=>e.anxiete)))} ces jours-là, contre ${r1(avg(wo.map(e=>e.anxiete)))} sans.`])});
+ // traitement
+ const md=es.filter(e=>e.med);if(md.length){const ok=md.filter(e=>e.med==='Pris').length/md.length;
+  if(ok>=.9)good.push(['Traitement bien suivi',`Pris ${Math.round(ok*100)} % des jours renseignés.`]);else work.push(['Régularité du traitement',`Pris entièrement ${Math.round(ok*100)} % des jours renseignés. Peut-être un rappel ou un pilulier à essayer, à voir avec ton infirmière.`])}
+ // variabilité
+ const sd=Math.sqrt(avg(moods.map(m=>(m-avg(moods))**2)));if(n>=7&&sd>=2)work.push(['Humeur en montagnes russes',`Elle varie beaucoup d'un jour à l'autre (écart type ${r1(sd)}).`]);
+ return{good,work,watch};
+}
+
+function chart(es,from,to){
+ const days=[];for(let d=from;d<=to;d=addD(d,1))days.push(d);
+ const byD=Object.fromEntries(es.map(e=>[e.date,e]));
+ return {days,byD};
+}
+function drawChart(){
+ const svg=$('#ch');if(!svg)return;const W=svg.clientWidth||600,H=260,L=28,R=8,T=10,B=24,ph=H-T-B;
+ const {days,byD}=svg._d;const n=days.length,step=(W-L-R)/n;const y=m=>T+ph-(m/10)*ph;
+ let s='';
+ [[0,3.5,'var(--d1)'],[3.5,6.5,'var(--ok)'],[6.5,10,'var(--h1)']].forEach(([a,b,c])=>s+=`<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="${c}" opacity=".09"/>`);
+ [0,5,10].forEach(v=>s+=`<text x="${L-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`);
+ days.forEach((d,i)=>{const e=byD[d];if(e&&e.sleepH!=null){const h=Math.min(e.sleepH,12)/12*ph*.45;s+=`<rect x="${L+i*step+step*.18}" y="${T+ph-h}" width="${step*.64}" height="${h}" rx="2" fill="var(--band)" opacity="${e.sleepH<6?.75:.3}"><title>${fmtS(d)} : ${String(e.sleepH).replace('.',',')} h de sommeil</title></rect>`}});
+ let p='';days.forEach((d,i)=>{const e=byD[d];if(!e){p+=' ';return}p+=(p.endsWith(' ')||!p?'M':'L')+(L+i*step+step/2).toFixed(1)+','+y(e.mood).toFixed(1)});
+ s+=`<path d="${p.trim().split(' ').filter(Boolean).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+ days.forEach((d,i)=>{const e=byD[d];if(e)s+=`<circle cx="${L+i*step+step/2}" cy="${y(e.mood)}" r="${n>45?3:4.5}" fill="${MC[e.mood]}" stroke="var(--bg)" stroke-width="1.5"><title>${fmtS(d)} : humeur ${e.mood}</title></circle>`;
+  if(e&&e.rud>=3)s+=`<text x="${L+i*step+step/2}" y="${T+10}" font-size="13" text-anchor="middle" fill="var(--acc)" font-weight="800">!</text>`});
+ const lab=[0,Math.floor(n/2),n-1];lab.forEach((i,k)=>s+=`<text x="${L+i*step+step/2}" y="${H-6}" font-size="12" text-anchor="${k===0?'start':k===2?'end':'middle'}" fill="currentColor" opacity=".6">${fmtS(days[i])}</text>`);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(drawChart);
+
+function renderTrends(){
+ const to=TODAY,from=addD(to,-per+1),es=range(from,to);
+ if(!es.length){$('#trendTitle').textContent='Ce qui va, ce qui coince';$('#trendBody').innerHTML=`<div class="empty" style="margin-top:16px">Pas encore de saisie sur cette période. Remplis quelques journées, ou regarde à quoi ça ressemble avec des données d'exemple (bouton en bas de page).</div>`;return}
+ const A=analyse(es),m=avg(es.map(e=>e.mood)),eq=es.filter(e=>zone(e.mood)==='eq').length/es.length,sl=avg(es.filter(e=>e.sleepH!=null).map(e=>e.sleepH));
+ const md=es.filter(e=>e.med),medOk=md.length?md.filter(e=>e.med==='Pris').length/md.length:null;
+ $('#trendTitle').textContent=A.watch.length?`${A.watch.length} point${A.watch.length>1?'s':''} à surveiller, ${A.good.length} chose${A.good.length>1?'s':''} qui ${A.good.length>1?'vont':'va'} bien`:A.good.length?`Plutôt stable : ${A.good.length} point${A.good.length>1?'s':''} positif${A.good.length>1?'s':''}`:'Ce qui va, ce qui coince';
+ const li=(arr,cls,tag)=>arr.length?`<ul class="list">${arr.map(([t,d])=>`<li><span class="tag ${cls}">${tag}</span><br><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ul>`:'<p class="msg">Rien de marquant pour l\'instant.</p>';
+ const bar=(arr,tot)=>arr.slice(0,6).map(([k,c])=>`<div><span>${esc(k)}</span><span class="b"><i style="width:${Math.round(c/tot*100)}%"></i></span><small>${c} j</small></div>`).join('')||'<p class="msg">Aucun noté.</p>';
+ $('#trendBody').innerHTML=`
+ <div class="kpis"><div><b>${r1(m)}</b><span>humeur moyenne sur 10</span></div><div><b>${Math.round(eq*100)} %</b><span>jours en équilibre</span></div><div><b>${r1(sl)} h</b><span>sommeil moyen</span></div><div><b>${medOk==null?'–':Math.round(medOk*100)+' %'}</b><span>traitement pris</span></div></div>
+ <svg id="ch" role="img" aria-label="Courbe de l'humeur et barres de sommeil"></svg>
+ <div class="legend"><span><i style="background:var(--ink)"></i>Humeur</span><span><i style="background:var(--band);opacity:.5"></i>Sommeil (foncé sous 6 h)</span><span><i style="background:var(--ok);opacity:.3"></i>Zone d'équilibre</span><span style="color:var(--acc);font-weight:700">! idées noires notées</span></div>
+ <div class="grid2" style="margin-top:28px">
+  <div>
+   ${A.watch.length?`<h3>À surveiller</h3>${li(A.watch,'t-a','Signal')}<div style="height:18px"></div>`:''}
+   <h3>À travailler</h3>${li(A.work,'t-w','À travailler')}
+   <div style="height:18px"></div><h3>Ce qui va</h3>${li(A.good,'t-ok','Ça va')}
+  </div>
+  <div>
+   <h3>Déclencheurs les plus fréquents</h3><div class="bars">${bar(count(es,'trig'),es.length)}</div>
+   <h3 style="margin-top:22px">Émotions les plus présentes</h3><div class="bars">${bar(count(es,'emo'),es.length)}</div>
+   <h3 style="margin-top:22px">Ce qui t'a aidé</h3><div class="bars">${bar(count(es,'help'),es.length)}</div>
+   <p class="msg" style="margin-top:18px">${es.length} jour${es.length>1?'s':''} renseigné${es.length>1?'s':''} sur ${per}. Ces repères sont des pistes calculées à partir de ton carnet, pas un avis médical.</p>
+  </div>
+ </div>`;
+ const svg=$('#ch');svg._d=chart(es,from,to);ro.disconnect();ro.observe(svg);drawChart();
+}
+
+// ---------- rendez-vous ----------
+let who='Psychiatre';
+const WHO=['Psychiatre','Psychologue','Infirmière'];
+$('#who').innerHTML=WHO.map(w=>`<button type="button" data-w="${w}" aria-pressed="${w===who}">${w}</button>`).join('');
+$('#who').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.w;$('#who').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w===who));renderSum()};
+$('#since').value=addD(TODAY,-27);$('#since').max=TODAY;$('#since').onchange=renderSum;
+$('#questions').oninput=e=>{questions=e.target.value;persistLocal();renderSum()};
+
+function summaryText(){
+ const from=$('#since').value||addD(TODAY,-27),es=range(from,TODAY);
+ const L=[];const P=s=>L.push(s);
+ P(`Synthèse pour mon rendez-vous ${who==='Infirmière'?'avec l\'infirmière':'avec le '+who.toLowerCase()}`);
+ P(`Période : du ${fmt(from)} au ${fmt(TODAY)}, ${es.length} jour${es.length>1?'s':''} renseigné${es.length>1?'s':''}.`);
+ if(!es.length){P('');P('Pas encore de données sur cette période.');}
+ else{
+ const A=analyse(es),moods=es.map(e=>e.mood);
+ const z={bas:0,eq:0,haut:0};es.forEach(e=>z[zone(e.mood)]++);
+ P('');P('HUMEUR');
+ P(`• Moyenne ${r1(avg(moods))}/10, de ${Math.min(...moods)} à ${Math.max(...moods)}.`);
+ P(`• Jours bas (0–3) : ${z.bas} · équilibre (4–6) : ${z.eq} · hauts (7–10) : ${z.haut}.`);
+ const sl=es.filter(e=>e.sleepH!=null);
+ if(who!=='Psychologue'||true){P('');P('SOMMEIL');P(`• ${r1(avg(sl.map(e=>e.sleepH)))} h en moyenne, nuits de ${r1(Math.min(...sl.map(e=>e.sleepH)))} à ${r1(Math.max(...sl.map(e=>e.sleepH)))} h. ${sl.filter(e=>e.sleepH<6).length} nuit(s) sous 6 h.`)}
+ P('');P('EN MOYENNE (0–10)');P(`• Énergie ${r1(avg(es.map(e=>e.energie)))} · anxiété ${r1(avg(es.map(e=>e.anxiete)))} · irritabilité ${r1(avg(es.map(e=>e.irrit)))} · stress ${r1(avg(es.map(e=>e.stress)))}.`);
+ const md=es.filter(e=>e.med);
+ if(who!=='Psychologue'&&md.length){P('');P('TRAITEMENT');P(`• Pris entièrement ${md.filter(e=>e.med==='Pris').length}/${md.length} jours renseignés, oublié en partie ${md.filter(e=>e.med==='Oublié en partie').length}, pas pris ${md.filter(e=>e.med==='Pas pris').length}.`)}
+ const rud=es.filter(e=>(e.rud||0)>0);
+ if(rud.length){P('');P('IDÉES NOIRES');P(`• Notées ${rud.length} jour(s), niveau le plus haut ${Math.max(...rud.map(e=>e.rud))}/7 (${fmtS(rud.reduce((a,b)=>b.rud>=a.rud?b:a).date)}).`)}
+ if(A.watch.length){P('');P('SIGNAUX REPÉRÉS');A.watch.forEach(([t,d])=>P(`• ${t} : ${d}`))}
+ const tr=count(es,'trig').slice(0,5),em=count(es,'emo').slice(0,5),hp=count(es,'help').slice(0,5);
+ if(who!=='Psychiatre'||tr.length){P('');P('DÉCLENCHEURS FRÉQUENTS');P(tr.length?'• '+tr.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Aucun noté.')}
+ if(who==='Psychologue'){P('');P('ÉMOTIONS FRÉQUENTES');P(em.length?'• '+em.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Aucune notée.')}
+ if(who!=='Psychiatre'){P('');P('CE QUI M\'A AIDÉ');P(hp.length?'• '+hp.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Rien de noté.')}
+ if(A.work.length){P('');P('CE QUE J\'AIMERAIS TRAVAILLER');A.work.slice(0,4).forEach(([t,d])=>P(`• ${t} : ${d}`))}
+ if(A.good.length){P('');P('CE QUI VA MIEUX');A.good.slice(0,3).forEach(([t])=>P(`• ${t}`))}
+ const fl=es.filter(e=>e.flag&&(!e.flagWho||e.flagWho===who));
+ if(fl.length){P('');P('NOTES QUE JE VOULAIS ABORDER');fl.forEach(e=>P(`• ${fmtS(e.date)} : ${e.note||'(pas de texte)'}`))}
+ }
+ const q=($('#questions').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ if(q.length){P('');P('MES QUESTIONS');q.forEach(s=>P('• '+s))}
+ return L.join('\n');
+}
+function renderSum(){$('#summary').textContent=summaryText()}
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());$('#copyMsg').textContent='Copiée. Tu peux la coller dans un mail, tes notes ou Notion.'}catch(e){$('#copyMsg').textContent='La copie est bloquée ici : sélectionne le texte et copie-le à la main.'}};
+
+// ---------- export / import ----------
+async function save(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){}
+ try{await navigator.clipboard.writeText(text);$('#storeMsg').textContent='Le téléchargement n\'est pas disponible ici : le contenu a été copié, colle-le dans un fichier.';}catch(e){$('#storeMsg').textContent='Export impossible dans cette vue.'}return false}
+$('#dlSum').onclick=()=>save(`rdv-${who.toLowerCase()}-${TODAY}.txt`,summaryText(),'text/plain');
+const csvq=v=>{v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+$('#csvBtn').onclick=()=>{const es=Object.values(store).sort((a,b)=>a.date<b.date?-1:1);
+ const H=['Entrée','Date','Mood (1–10)','Sommeil (heures)','Qualité du sommeil','Énergie (1–10)','Anxiété (0–10)','Niveau de stress (0–10)','Irritabilité (0–10)','Émotions','Triggers','Activités de régulation','Médication prise','RUD (0-7)','Notes'];
+ const rows=es.map(e=>[`Humeur ${e.date}`,e.date,e.mood,e.sleepH,e.sleepQ||'',e.energie,e.anxiete,e.stress,e.irrit,(e.emo||[]).join(', '),(e.trig||[]).join(', '),(e.help||[]).join(', '),e.med==='Pris'?'Yes':'No',e.rud,e.note]);
+ save(`brain-insight-${TODAY}.csv`,'﻿'+[H,...rows].map(r=>r.map(csvq).join(',')).join('\n'),'text/csv')};
+$('#jsonBtn').onclick=()=>save(`brain-insight-sauvegarde-${TODAY}.json`,JSON.stringify({version:1,entries:store,plan,questions},null,1),'application/json');
+$('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text());const en=j.entries||j;let k=0;if(j.plan&&typeof j.plan==='object'){plan=Object.assign({},j.plan,plan);renderPlan()}
+ for(const [d,v] of Object.entries(en)){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&v&&typeof v.mood==='number'){store[d]=Object.assign(blank(d),v,{date:d});saveRemote(store[d]);k++}}
+ persistLocal();$('#storeMsg').textContent=`${k} journée(s) importée(s).`;load(f.date);refresh()}catch(err){$('#storeMsg').textContent='Ce fichier ne ressemble pas à une sauvegarde Brain Insight.'}e.target.value=''};
+
+// ---------- démo ----------
+function makeDemo(){const o={};let m=5,seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const pick=(a,k)=>a.filter(()=>rnd()<k);
+ for(let i=89;i>=0;i--){const d=addD(TODAY,-i);if(rnd()<.12)continue;
+  const phase=i<20&&i>12?1.6:i<45&&i>36?-1.8:0;m=Math.max(0,Math.min(10,Math.round(5+phase+(rnd()-.5)*2.4)));
+  const sleep=Math.max(3.5,Math.min(10,(phase>1?5.2:phase<-1?9:7.2)+(rnd()-.5)*1.6));
+  const work=rnd()<.35;const walk=rnd()<.4;
+  o[d]={date:d,mood:m,sleepH:Math.round(sleep*2)/2,sleepQ:SLQ[sleep<6?0:sleep<7?1:2],energie:Math.max(0,Math.min(10,m+Math.round((rnd()-.5)*3))),anxiete:Math.max(0,Math.min(10,Math.round(3+(work?2.5:0)-(walk?1.5:0)+(m<4?2:0)+rnd()*2))),irrit:Math.round(2+(phase>1?3:0)+rnd()*2),stress:Math.round(3+(work?3:0)+rnd()*2),
+   emo:m<=3?pick(['Triste','Fatigué·e','Seul·e','Engourdi·e','Coupable'],.5):m>=7?pick(['Enthousiaste','Agité·e','Irritable','Optimiste'],.5):pick(['Calme','Joyeux·se','Fatigué·e','Anxieux·se','Reconnaissant·e'],.35),
+   trig:[...(work?['Travail']:[]),...pick(['Famille','Fatigue','Écrans tard','Social','Finances'],.15)],help:[...(walk?['Marche']:[]),...pick(['Musique','Respiration','Amis','Repos','Lecture'],.2)],
+   med:rnd()<.86?'Pris':rnd()<.6?'Oublié en partie':'Pas pris',rud:m<=2?(rnd()<.5?2:1):0,note:'',flag:false,flagWho:''}}
+ const k=Object.keys(o).filter(d=>o[d].mood<=3)[0];if(k){o[k].note='Réveils à 4 h toute la semaine, envie de rien.';o[k].flag=true}
+ return o}
+$('#demoOn').onclick=()=>{demo=makeDemo();$('#demoBar').hidden=false;load(f.date);refresh();show('tendances')};
+$('#demoOff').onclick=()=>{demo=null;$('#demoBar').hidden=true;load(f.date);refresh()};
+
+// ---------- navigation ----------
+function show(v){if(!['jour','tendances','rdv','plan'].includes(v))v='jour';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ ['jour','tendances','rdv','plan'].forEach(x=>$('#v-'+x).hidden=x!==v);
+ if(v==='tendances')renderTrends();if(v==='rdv')renderSum();
+ if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function refresh(){const v=document.querySelector('nav [aria-selected=true]').dataset.v;if(v==='tendances')renderTrends();if(v==='rdv')renderSum()}
+function openSos(){renderSosMine();try{$('#sos').showModal()}catch(e){$('#sos').setAttribute('open','')}}
+$('#sosBtn').onclick=openSos;$('#sosClose').onclick=()=>$('#sos').close();
+
+$('#today').textContent=fmt(TODAY);
+
+// ---------- plan de sécurité ----------
+const PLAN=[['signes','Mes signes d\'alerte','Pensées, sensations, situations qui annoncent que ça se dégrade'],
+ ['apaise','Ce qui m\'apaise en quelques minutes','Respiration, douche froide, musique, marcher…'],
+ ['outils','Si ça ne passe pas, j\'essaie','Les outils qui marchent pour moi, dans l\'ordre'],
+ ['securite','Mettre mon environnement en sécurité','Ce que j\'éloigne, où je vais, ce que j\'éteins'],
+ ['raisons','Mes raisons de tenir','Personnes, animaux, projets, valeurs'],
+ ['contacts','Mes personnes à appeler','Une par ligne : prénom ou rôle, puis le numéro. Exemple : Infirmière CMP 05 00 00 00 00'],
+ ['traitement','Mon traitement et infos utiles','Médicaments, doses, allergies, ce qu\'il faut éviter']];
+function renderPlan(){$('#planF').innerHTML=PLAN.map(([k,l,h])=>`<label for="p-${k}">${l}<small>${h}</small></label><textarea id="p-${k}" data-k="${k}"></textarea>`).join('');
+ PLAN.forEach(([k])=>$('#p-'+k).value=plan[k]||'')}
+let planT=null;
+$('#planF').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;plan[k]=e.target.value;clearTimeout(planT);planT=setTimeout(()=>{persistLocal();$('#planMsg').textContent='Enregistré.'},500)});
+function renderSosMine(){const lines=(plan.contacts||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ $('#sosMine').innerHTML=lines.length?'<h3 style="margin-top:16px">Mes personnes</h3>'+lines.map(l=>{const m=l.match(/(\+?\d[\d .-]{5,}\d)/);const tel=m?m[1].replace(/[^\d+]/g,''):'';const name=m?l.replace(m[1],'').replace(/[:–-]\s*$/,'').trim():l;
+  return `<div class="num"><span>${esc(name)}</span>${m?`<a href="tel:${esc(tel)}"><b>${esc(m[1])}</b></a>`:''}</div>`}).join(''):''}
+$('#sosPlan').onclick=()=>{$('#sos').close();if(document.body.classList.contains('locked'))return;show('plan')};
+
+// ---------- verrou ----------
+let creating=!localStorage.getItem(VK),fails=0,hiddenAt=0;
+function lockUi(){$('#pin').value='';$('#pin2').value='';$('#lockErr').textContent='';
+ if(creating){$('#lockTxt').textContent='Bienvenue. Choisis un code de 4 à 8 chiffres pour protéger ton carnet.';$('#pinLbl').textContent='Nouveau code';$('#pin2Box').hidden=false;$('#lockBtn').textContent='Créer mon carnet';$('#resetAll').hidden=true}
+ else{$('#lockTxt').textContent='Ton carnet est protégé par un code.';$('#pinLbl').textContent='Code d\'accès';$('#pin2Box').hidden=true;$('#lockBtn').textContent='Ouvrir';$('#resetAll').hidden=false}}
+lockUi();
+if(!window.crypto||!crypto.subtle){$('#lockErr').textContent='Ce navigateur ne permet pas le chiffrement. Ouvre l\'app en https dans un navigateur récent.';$('#lockBtn').disabled=true}
+$('#lockForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pin').value.trim();
+ if(!/^\d{4,8}$/.test(pin)){$('#lockErr').textContent='Le code doit faire 4 à 8 chiffres.';return}
+ $('#lockBtn').disabled=true;$('#lockErr').textContent='';
+ try{
+  if(creating){if(pin!==$('#pin2').value.trim()){$('#lockErr').textContent='Les deux codes ne sont pas identiques.';return}
+   salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pin,salt);store={};plan={};questions='';await persist();creating=false}
+  else{const v=JSON.parse(localStorage.getItem(VK));salt=ub(v.salt);const k=await derive(pin,salt);
+   let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(v.iv)},k,ub(v.ct))}catch(err){fails++;$('#lockErr').textContent='Code incorrect.';if(fails>=3){await new Promise(r=>setTimeout(r,fails*1000))}return}
+   const o=JSON.parse(td.decode(pt));store=o.entries||{};plan=o.plan||{};questions=o.questions||'';key=k;fails=0}
+  afterUnlock()
+ }catch(err){$('#lockErr').textContent='Impossible d\'ouvrir le carnet sur cet appareil.'}
+ finally{$('#lockBtn').disabled=false}};
+function afterUnlock(){document.body.classList.remove('locked');$('#pin').value='';$('#pin2').value='';
+ $('#questions').value=questions;renderPlan();t0=Date.now();load(TODAY);show(location.hash.slice(1)||'jour')}
+function lock(){if(document.body.classList.contains('locked'))return;key=null;store={};plan={};questions='';demo=null;$('#demoBar').hidden=true;
+ $('#summary').textContent='';$('#trendBody').innerHTML='';$('#planF').innerHTML='';$('#note').value='';$('#questions').value='';
+ try{$('#sos').close()}catch(e){}document.body.classList.add('locked');lockUi()}
+$('#lockNow').onclick=lock;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000)lock()});
+let armed=false;
+$('#resetAll').onclick=()=>{if(!armed){armed=true;$('#resetAll').textContent='Touche encore pour effacer définitivement toutes les données de cet appareil';setTimeout(()=>{armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer'},6000);return}
+ localStorage.removeItem(VK);creating=true;armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer';lockUi()};
+
+// ---------- installation ----------
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#installBtn').hidden=true};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
