@@ -111,7 +111,9 @@ footer .row{margin-top:8px}
 .lock p{opacity:.9}
 .lock input{font-size:28px;letter-spacing:.4em;text-align:center;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);margin-top:8px}
 .lock .primary{background:#fff;color:var(--band);width:100%;margin-top:14px}
-.lock .sos{margin:18px 0 0;width:100%}
+.lock .sos{margin:12px 0 0;width:100%}
+.lock .inst{margin-top:14px;width:100%;padding:8px 12px;font-size:15.5px;background:none;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:14px;min-height:48px;font-weight:700}
+.steps{padding-left:1.3em;margin:8px 0}.steps li{margin:6px 0}
 .lock small{display:block;opacity:.75;margin-top:18px;font-size:13.5px}
 .lock .linkb{background:none;border:0;color:#fff;text-decoration:underline;padding:0;min-height:0;font-size:13.5px}
 .err{color:#ffc2b0;font-weight:600;min-height:1.5em}
@@ -133,6 +135,7 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
   <p class="err" id="lockErr" role="alert"></p>
   <button class="primary" type="submit" id="lockBtn">Ouvrir</button>
  </form>
+ <button class="inst" type="button" data-install hidden>Installer l'app sur mon téléphone ou ordinateur</button>
  <button class="sos" type="button" data-sos>Besoin d'aide maintenant</button>
  <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
  <small><button type="button" class="linkb" id="resetAll" hidden>Code oublié : tout effacer et recommencer</button></small>
@@ -241,16 +244,22 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
  <p style="margin:4px 0" id="storeMsg">Tes saisies restent sur cet appareil, chiffrées avec ton code. Fais une sauvegarde de temps en temps.</p>
  <div class="row">
   <button class="ghost" type="button" id="demoOn">Voir avec des données d'exemple</button>
-  <button class="ghost" type="button" id="installBtn" hidden>Installer l'app</button>
+  <button class="ghost" type="button" data-install hidden>Installer l'app</button>
   <button class="ghost" type="button" id="lockNow">Verrouiller</button>
   <button class="ghost" type="button" id="csvBtn">Exporter en tableur (CSV)</button>
   <button class="ghost" type="button" id="jsonBtn">Sauvegarde complète (JSON)</button>
   <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Importer une sauvegarde<input type="file" id="imp" accept=".json,application/json" hidden></label>
  </div>
- <p id="iosHint" hidden style="margin-top:10px">Sur iPhone : touche Partager puis « Sur l'écran d'accueil » pour installer l'app.</p>
  <p style="margin-top:14px">Brain Insight est un carnet personnel. Il ne pose pas de diagnostic et ne remplace pas l'avis de tes soignants.</p>
 </div></footer>
 
+<dialog id="inst"><div class="dl">
+ <h2 style="font-size:28px">Installer Brain Insight</h2>
+ <p>Une fois installée, l'app s'ouvre comme une application, depuis ton écran d'accueil ou ton ordinateur, même sans connexion.</p>
+ <div id="instMine"></div>
+ <details style="margin-top:12px"><summary>Autres appareils</summary><div id="instAll"></div></details>
+ <div class="row"><button class="primary" type="button" id="instClose">Compris</button></div>
+</div></dialog>
 <dialog id="sos"><div class="dl">
  <h2 style="font-size:28px">Tu n'es pas seul·e</h2>
  <p>Si tu te sens en danger ou si tu penses à passer à l'acte, appelle maintenant. Ces numéros sont gratuits et ouverts jour et nuit.</p>
@@ -609,9 +618,23 @@ $('#resetAll').onclick=()=>{if(!armed){armed=true;$('#resetAll').textContent='To
 
 // ---------- installation ----------
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
-$('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#installBtn').hidden=true};
-if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent;
+const OS=/iphone|ipod/i.test(ua)?'iphone':/ipad/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ipad':/android/i.test(ua)?'android':/macintosh/i.test(ua)&&/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua)?'macsafari':'desktop';
+const HOW={iphone:['Sur iPhone (Safari)',['Touche le bouton Partager, le carré avec une flèche vers le haut, en bas de l\'écran.','Choisis « Sur l\'écran d\'accueil ».','Touche « Ajouter ». L\'icône Brain Insight apparaît sur ton écran d\'accueil.']],
+ ipad:['Sur iPad (Safari)',['Touche le bouton Partager en haut à droite.','Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».']],
+ android:['Sur Android (Chrome)',['Touche le menu ⋮ en haut à droite.','Choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».','Confirme avec « Installer ».']],
+ desktop:['Sur ordinateur (Chrome ou Edge)',['Clique sur l\'icône d\'installation à droite de la barre d\'adresse (un écran avec une flèche).','Ou ouvre le menu ⋮ puis « Installer Brain Insight ».']],
+ macsafari:['Sur Mac (Safari)',['Ouvre le menu Fichier.','Choisis « Ajouter au Dock ».']]};
+const how=k=>`<h3 style="margin-top:14px">${HOW[k][0]}</h3><ol class="steps">${HOW[k][1].map(t=>`<li>${t}</li>`).join('')}</ol>`;
+$('#instMine').innerHTML=how(OS);$('#instAll').innerHTML=Object.keys(HOW).filter(k=>k!==OS).map(how).join('');
+const instBtns=[...document.querySelectorAll('[data-install]')];
+if(!standalone)instBtns.forEach(b=>b.hidden=false);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+addEventListener('appinstalled',()=>{instBtns.forEach(b=>b.hidden=true);deferred=null});
+instBtns.forEach(b=>b.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r&&r.outcome==='accepted')return}
+ try{$('#inst').showModal()}catch(e){$('#inst').setAttribute('open','')}});
+$('#instClose').onclick=()=>$('#inst').close();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
