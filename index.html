@@ -218,6 +218,10 @@ h3.opt+.msg{margin:2px 0 0;padding:0 4px}
 .bars .b{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
 .bars .b i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--act)}
 .bars small{color:var(--mute);text-align:right}
+.lien{padding:14px 0;border-top:1px solid var(--line)}.lien>b{font:650 17px/1.3 var(--disp)}.lien p{margin:2px 0 6px}.lien small{color:var(--mute);font-size:14px}
+.liens .msg{margin:4px 0 12px}.liens .msg:last-child{margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.lg{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:4px 8px;font-size:14.5px;margin-bottom:8px}.lg>span{color:var(--mute)}
+.lb{display:flex;align-items:center;gap:8px;padding-right:3.4em}.lb i{height:12px;border-radius:0 4px 4px 0;background:var(--sleep)}.lb i.on{background:var(--act)}.lb span{font-weight:650;white-space:nowrap;margin-right:-3.4em}
 .tbl{overflow:auto;max-height:320px;margin-top:8px}
 .tbl table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
 .tbl th,.tbl td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
@@ -418,7 +422,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <h2 id="aiDlgT">Ton accord pour l'Éclairage</h2>
  <p>Pour l'Éclairage, et seulement quand tu le demandes, ton suivi quitte ton appareil. Il passe par le relais de Brain Insight, qui ne l'enregistre pas, puis il est lu par un service d'intelligence artificielle extérieur : <b>Claude</b>, de la société américaine <b>Anthropic</b>.</p>
  <ul class="steps">
-  <li><b>Ce qui part :</b> chaque journée de la période (humeur, sommeil, émotions, déclencheurs, traitement, idées noires, notes) et tes questions. Si tes notes citent des noms, ils partent aussi.</li>
+  <li><b>Ce qui part :</b> chaque journée de la période (humeur, sommeil, émotions, déclencheurs, traitement, idées noires, notes), tes questions, et les liens que l'app a calculés entre déclencheurs, sommeil et humeur sur les 90 derniers jours. Si tes notes citent des noms, ils partent aussi.</li>
   <li><b>Ce qui ne part pas :</b> ton plan de sécurité, tes contacts, ton code d'accès et les jours hors période.</li>
   <li><b>Conservation :</b> Anthropic indique supprimer ces échanges sous 30 jours, sauf obligation légale ou signalement (jusqu'à 2 ans), et ne pas entraîner ses modèles avec par défaut. <a href="https://privacy.claude.com/fr/articles/7996866-combien-de-temps-conservez-vous-les-donnees-de-mon-organisation" target="_blank" rel="noopener">Leurs règles</a></li>
  </ul>
@@ -608,6 +612,8 @@ function reperes(date){
  if(n===3&&rec.every(e=>e.mood<=3))add('a','Une période plus basse','Tes 3 dernières journées notées sont à 3 ou moins. Appuie-toi sur ton plan, et parles-en à un soignant.','<button type="button" class="ghost" data-plan>Ouvrir mon plan</button>');
  const md=rec.filter(e=>e.med),miss=md.filter(e=>e.med!=='Pris').length;
  if(miss>=2)add('w','Ton traitement a sauté plusieurs fois',`${miss} fois sur tes ${md.length} dernières journées notées. Dis-le à ton infirmière ou à ton psychiatre, sans changer les doses de toi-même.`);
+ if(!out.some(o=>o.c==='a')&&date===TODAY&&last.date===TODAY){const l=liens(lienEs()).find(l=>l.m==='nuit'&&l.d<0&&(last.trig||[]).includes(l.t));
+  if(l)add('w','Ce soir, protège ta nuit',`Tu as noté « ${l.t} » aujourd'hui. D'habitude, la nuit qui suit est plus courte : ${lienTxt(l)}.`)}
  if(!out.some(o=>o.c==='a')){
   if(all.length>=5&&all.slice(-5).every(e=>zone(e.mood)==='eq'))add('ok','Tes 5 dernières journées sont en équilibre','Ton humeur est restée entre 4 et 6.');
   const g=analyse(all).good.find(x=>/t'aide$/.test(x[0]));if(g)add('ok',g[0],g[1]);
@@ -681,6 +687,31 @@ const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.le
 const r1=x=>x==null?'–':(Math.round(x*10)/10).toString().replace('.',',');
 const count=(es,k)=>{const m={};es.forEach(e=>(e[k]||[]).forEach(v=>m[v]=(m[v]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 
+// ---------- déclencheurs : ce qui va avec un changement de sommeil ou d'humeur ----------
+// Le sommeil noté un jour est celui de la nuit d'avant : la nuit qui suit un déclencheur se lit donc sur la journée du lendemain.
+// Un écart n'est montré que s'il est grand et peu probable par hasard. Il ne dit pas ce qui cause quoi.
+const LIEN_J=90,LIEN_AVEC=6,LIEN_SANS=8;
+const MESURES=[['nuit','sleepH',1,.75],['humeur','mood',0,1],['lendemain','mood',1,1]];
+function comparer(es,t,k,lag){const by=Object.fromEntries(es.map(e=>[e.date,e])),a=[],b=[];
+ es.forEach(e=>{const x=lag?by[addD(e.date,lag)]:e;if(!x||x[k]==null)return;((e.trig||[]).includes(t)?a:b).push(x[k])});
+ return{a:avg(a),b:avg(b),na:a.length,nb:b.length,A:a,B:b}}
+const variance=a=>{const m=avg(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)};
+function liens(es){const out=[];
+ TRIG.filter(t=>t!=='Inconnu').forEach(t=>MESURES.forEach(([m,k,lag,min])=>{const c=comparer(es,t,k,lag);if(c.na<LIEN_AVEC||c.nb<LIEN_SANS)return;
+  const d=c.a-c.b,z=Math.abs(d)/Math.sqrt(Math.max(.1,variance(c.A))/c.na+Math.max(.1,variance(c.B))/c.nb);
+  if(Math.abs(d)>=min&&z>=3.5)out.push({t,m,d,z,a:c.a,b:c.b,n:c.na})}));
+ // humeur du jour et du lendemain : ne garder que l'écart le plus net pour un même déclencheur
+ return out.filter(x=>x.m==='nuit'||!out.some(y=>y!==x&&y.t===x.t&&y.m!=='nuit'&&y.z>x.z)).sort((x,y)=>y.z-x.z)}
+const lienEs=()=>range(addD(TODAY,-LIEN_J+1),TODAY);
+const LIEN_T={nuit:d=>d<0?'nuit suivante plus courte':'nuit suivante plus longue',humeur:d=>d<0?'humeur plus basse ce jour-là':'humeur plus haute ce jour-là',lendemain:d=>d<0?'humeur plus basse le lendemain':'humeur plus haute le lendemain'};
+const lienTxt=l=>`${r1(l.a)}${l.m==='nuit'?' h':''} en moyenne, contre ${r1(l.b)}${l.m==='nuit'?' h':''} sans (${l.n} fois)`;
+function liensHtml(){const es=lienEs(),by={};liens(es).forEach(l=>(by[l.t]=by[l.t]||[]).push(l));const ts=Object.keys(by).slice(0,3);
+ const barre=(l,x,c)=>`<div class="lb"><i class="${c}" style="width:${Math.max(3,x/(l.m==='nuit'?12:10)*100)}%"></i><span>${r1(x)}${l.m==='nuit'?' h':''}</span></div>`;
+ // déclencheurs qui tombent le plus souvent les mêmes jours : on ne peut pas les départager
+ const jours=t=>es.filter(e=>(e.trig||[]).includes(t)).map(e=>e.date),duo=ts.flatMap((t,i)=>ts.slice(i+1).map(u=>[t,u])).find(([t,u])=>{const a=jours(t),b=jours(u);return a.filter(d=>b.includes(d)).length>=.6*Math.min(a.length,b.length)});
+ return `<div class="panel liens"><h3>Déclencheurs, sommeil et humeur</h3>${ts.length?`<p class="msg">Ce qui va souvent ensemble dans ton carnet, sur les 3 derniers mois.</p>${ts.map(t=>`<div class="lien"><b>${esc(t)}</b>${by[t].map(l=>`<p>${LIEN_T[l.m](l.d)[0].toUpperCase()+LIEN_T[l.m](l.d).slice(1)}</p><div class="lg"><span>Avec</span>${barre(l,l.a,'on')}<span>Sans</span>${barre(l,l.b,'')}</div>`).join('')}<small>Noté ${jours(t).length} jours</small></div>`).join('')}${duo?`<p class="msg">« ${esc(duo[0])} » et « ${esc(duo[1])} » tombent souvent les mêmes jours : difficile de savoir lequel compte.</p>`:''}<p class="msg">Cela ne prouve pas une cause. L'inverse est possible aussi : aller moins bien ou mal dormir peut favoriser le déclencheur.</p>`
+  :`<p class="msg">Aucun lien net pour l'instant. Note tes déclencheurs jour après jour : quand l'un d'eux revient au moins ${LIEN_AVEC} fois, je le compare à ton humeur et à la nuit qui suit.</p>`}</div>`}
+
 function analyse(es){
  const good=[],work=[],watch=[];
  if(!es.length)return{good,work,watch};
@@ -703,8 +734,8 @@ function analyse(es){
  else if(sAvg!=null&&sAvg>=7&&sAvg<=9)good.push(['Sommeil régulier',`${r1(sAvg)} h par nuit en moyenne.`]);
  // déclencheurs
  count(es,'trig').slice(0,4).forEach(([t,c])=>{if(c<3)return;const w=es.filter(e=>(e.trig||[]).includes(t)),wo=es.filter(e=>!(e.trig||[]).includes(t));
-  const d=avg(w.map(e=>e.mood))-avg(wo.map(e=>e.mood));const axw=avg(w.map(e=>e.anxiete)),axo=avg(wo.map(e=>e.anxiete)),ax=axw==null||axo==null?0:axw-axo;
-  if(wo.length&&(d<=-0.8||ax>=1.5))work.push([`Déclencheur « ${t} »`,`${c} jours. Ces jours-là, humeur ${r1(avg(w.map(e=>e.mood)))} contre ${r1(avg(wo.map(e=>e.mood)))}${ax?`, anxiété ${r1(axw)} contre ${r1(axo)}`:''}.`])});
+  const axw=avg(w.map(e=>e.anxiete)),axo=avg(wo.map(e=>e.anxiete)),ax=axw==null||axo==null?0:axw-axo;
+  if(ax>=1.5)work.push([`Plus d'anxiété avec « ${t} »`,`${c} jours. Anxiété moyenne ${r1(axw)} ces jours-là, contre ${r1(axo)} sans.`])});
  // aides
  count(es,'help').slice(0,5).forEach(([h,c])=>{if(c<3)return;const w=es.filter(e=>(e.help||[]).includes(h)),wo=es.filter(e=>!(e.help||[]).includes(h));
   const aw=avg(w.map(e=>e.anxiete)),ao=avg(wo.map(e=>e.anxiete)),ax=aw==null||ao==null?0:ao-aw;if(ax>=.8)good.push([`« ${h} » t'aide`,`${c} jours. Anxiété moyenne ${r1(avg(w.map(e=>e.anxiete)))} ces jours-là, contre ${r1(avg(wo.map(e=>e.anxiete)))} sans.`])});
@@ -763,6 +794,7 @@ function renderTrends(){
   <details class="plain"><summary>Voir en tableau</summary><div class="tbl"><table><thead><tr><th>Jour</th><th>Humeur</th><th>Sommeil</th><th>Idées noires</th></tr></thead><tbody>${es.slice().reverse().map(e=>`<tr><td>${fmtS(e.date)}</td><td>${e.mood}</td><td>${e.sleepH==null?'':r1(e.sleepH)+' h'}</td><td>${e.rud==null?'':e.rud}</td></tr>`).join('')}</tbody></table></div></details></div>
  <div class="kpis"><div><b>${r1(m)}</b><span>humeur moyenne sur 10</span>${old(a=>r1(avg(a.map(e=>e.mood))))}</div><div><b>${Math.round(eq*100)} %</b><span>jours en équilibre</span>${old(a=>Math.round(a.filter(e=>zone(e.mood)==='eq').length/a.length*100)+' %')}</div><div><b>${sl==null?'–':r1(sl)+' h'}</b><span>sommeil moyen</span>${sl==null?'':old(a=>{const x=avg(a.map(e=>e.sleepH));return x==null?null:r1(x)+' h'})}</div><div><b>${medOk==null?'–':Math.round(medOk*100)+' %'}</b><span>traitement pris</span>${medOk==null?'':old(a=>{const m=a.filter(e=>e.med);return m.length?Math.round(m.filter(e=>e.med==='Pris').length/m.length*100)+' %':null})}</div></div>
  ${li(A.watch,'f-a','À surveiller')}${li(A.work,'f-w','À travailler')}${li(A.good,'f-ok','Ce qui va')}
+ ${liensHtml()}
  <div class="panel"><h3>Déclencheurs fréquents</h3><div class="bars">${bar(count(es,'trig'),es.length)}</div></div>
  <div class="panel"><h3>Émotions présentes</h3><div class="bars">${bar(count(es,'emo'),es.length)}</div></div>
  <div class="panel"><h3>Ce qui t'a aidé</h3><div class="bars">${bar(count(es,'help'),es.length)}</div></div>
@@ -803,6 +835,8 @@ function summaryText(){
  if(A.watch.length){P('');P('SIGNAUX REPÉRÉS');A.watch.forEach(([t,d])=>P(`• ${t} : ${d}`))}
  const tr=count(es,'trig').slice(0,5),em=count(es,'emo').slice(0,5),hp=count(es,'help').slice(0,5);
  if(who!=='Psychiatre'||tr.length){P('');P('DÉCLENCHEURS FRÉQUENTS');P(tr.length?'• '+tr.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Aucun noté.')}
+ const ls=liens(lienEs()).slice(0,4);
+ if(ls.length){P('');P('DÉCLENCHEURS, SOMMEIL ET HUMEUR');ls.forEach(l=>P(`• « ${l.t} » va souvent avec une ${LIEN_T[l.m](l.d)} : ${lienTxt(l)}.`));P('• Calculé sur les 3 derniers mois. Cela ne prouve pas une cause.')}
  if(who==='Psychologue'){P('');P('ÉMOTIONS FRÉQUENTES');P(em.length?'• '+em.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Aucune notée.')}
  if(who!=='Psychiatre'){P('');P('CE QUI M\'A AIDÉ');P(hp.length?'• '+hp.map(([k,c])=>`${k} (${c} j)`).join(', '):'• Rien de noté.')}
  if(A.work.length){P('');P('CE QUE J\'AIMERAIS TRAVAILLER');A.work.slice(0,4).forEach(([t,d])=>P(`• ${t} : ${d}`))}
@@ -836,7 +870,10 @@ function aiData(from){
  const es=range(from,TODAY),L=[],one=s=>String(s||'').replace(/\s+/g,' ').trim(),h=x=>String(x).replace('.',',');
  const n=Math.round((parse(TODAY)-parse(from))/864e5)+1;
  L.push(`Rendez-vous à préparer : ${who}`,`Période : du ${from} au ${TODAY}, soit ${n} jours, dont ${es.length} renseignés.`,'');
- L.push('Échelle d\'humeur :',...MOOD.map((m,i)=>`${i} = ${m[0]} : ${m[1]}`),'','Échelle des idées noires :',...RUD,'','Journées :');
+ L.push('Échelle d\'humeur :',...MOOD.map((m,i)=>`${i} = ${m[0]} : ${m[1]}`),'','Échelle des idées noires :',...RUD,'');
+ const ls=liens(lienEs());
+ if(ls.length)L.push(`Liens calculés par l'app (sur les ${LIEN_J} derniers jours, au-delà de la période si elle est plus courte) :`,...ls.map(l=>`- « ${l.t} » va souvent avec une ${LIEN_T[l.m](l.d)} : ${lienTxt(l)}`),'');
+ L.push('Journées :');
  es.forEach(e=>{const p=[`${e.date} (${parse(e.date).toLocaleDateString('fr-FR',{weekday:'long'})})`,`humeur ${e.mood}/10`];
   if(e.sleepH!=null)p.push(`sommeil ${h(e.sleepH)} h${e.sleepQ?', qualité '+e.sleepQ.toLowerCase():''}`);
   SL.forEach(([k,l])=>{if(e[k]!=null)p.push(`${l.toLowerCase()} ${e[k]}/10`)});
@@ -882,9 +919,11 @@ const AI_ERR={refus:'Cette période n\'a pas pu être lue par le service d\'Écl
  charge:'Le service est très demandé en ce moment. Réessaie dans quelques minutes, cet essai n\'est pas décompté.',
  service:'L\'Éclairage est indisponible pour le moment. Ta synthèse ci-dessous reste utilisable.'};
 const aiError=e=>AI_ERR[e.message]||'Connexion impossible ou interrompue. Vérifie ton réseau puis réessaie.';
+// 2 : version du texte d'accord. Ce qui est envoyé a changé, l'accord est donc redemandé.
+const ACCORD=2,accordOk=()=>ai.accord===ACCORD;
 async function runAi(){
  if(job)return;
- if(!ai.code||!ai.accord){openAi();return}
+ if(!ai.code||!accordOk()){openAi();return}
  const from=sinceDate();
  if(!range(from,TODAY).length){aiSay('Pas encore de journée remplie sur cette période.');return}
  const j=job={who,text:'',ctl:new AbortController()},target=saved();
@@ -903,7 +942,7 @@ async function runAi(){
  job=null;aiSay(msg);renderAi();
 }
 function dropJob(){if(job){const j=job;job=null;j.ctl.abort()}aiSay('')}
-function openAi(){$('#aiCode').value='';$('#aiCodeBox').hidden=!!ai.code;$('#aiForget').hidden=!ai.accord;$('#aiForm [type=submit]').hidden=!!ai.accord;$('#aiClose').textContent=ai.accord?'Fermer':'Pas maintenant';$('#aiDlgMsg').textContent='';
+function openAi(){$('#aiCode').value='';$('#aiCodeBox').hidden=!!ai.code;$('#aiForget').hidden=!accordOk();$('#aiForm [type=submit]').hidden=accordOk();$('#aiClose').textContent=accordOk()?'Fermer':'Pas maintenant';$('#aiDlgMsg').textContent='';
  $('#aiPreview').textContent=aiData(sinceDate());try{$('#aiDlg').showModal()}catch(e){$('#aiDlg').setAttribute('open','')}}
 const readInvite=t=>{const m=String(t).toUpperCase().match(/BI(-[A-Z2-9]{5}){3}(?![A-Z0-9-])/);return m?m[0]:''};
 let invite='';
@@ -912,7 +951,7 @@ function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite=
 $('#aiBtn').onclick=runAi;$('#aiCfg').onclick=openAi;$('#aiStop').onclick=()=>job&&job.ctl.abort();$('#aiClose').onclick=()=>$('#aiDlg').close();
 $('#aiForm').onsubmit=e=>{e.preventDefault();const c=ai.code||readInvite($('#aiCode').value);
  if(!c){$('#aiDlgMsg').textContent='Colle ton lien d\'invitation, ou le code qui commence par « BI- ».';return}
- ai={code:c,accord:true};persistLocal();$('#aiDlg').close();runAi()};
+ ai={code:c,accord:ACCORD};persistLocal();$('#aiDlg').close();runAi()};
 $('#aiForget').onclick=()=>{dropJob();ai={code:ai.code};persistLocal();$('#aiDlg').close();renderAi();aiSay('Accord retiré. Plus rien ne sera envoyé, sauf si tu le redonnes.')};
 $('#aiCopy').onclick=async()=>{const a=saved()[who];if(!a)return;try{await navigator.clipboard.writeText(`Éclairage de mon suivi, rédigé automatiquement par une IA, du ${fmt(a.from)} au ${fmt(a.to)}. Pistes à discuter, pas un avis médical.\n\n${a.text}`);aiSay('Éclairage copié.')}catch(e){aiSay('La copie est bloquée ici : sélectionne le texte et copie-le à la main.')}};
 $('#aiDel').onclick=()=>{delete saved()[who];if(!demo)persistLocal();aiSay('Éclairage supprimé.');renderAi()};
@@ -940,8 +979,10 @@ function makeDemo(){const o={};let m=5,seed=7;const rnd=()=>(seed=(seed*9301+492
   const work=rnd()<.35;const walk=rnd()<.4;
   o[d]={date:d,mood:m,sleepH:Math.round(sleep*2)/2,sleepQ:SLQ[sleep<6?0:sleep<7?1:2],energie:Math.max(0,Math.min(10,m+Math.round((rnd()-.5)*3))),anxiete:Math.max(0,Math.min(10,Math.round(3+(work?2.5:0)-(walk?1.5:0)+(m<4?2:0)+rnd()*2))),irrit:Math.round(2+(phase>1?3:0)+rnd()*2),stress:Math.round(3+(work?3:0)+rnd()*2),
    emo:m<=3?pick(['Triste','Fatigué·e','Seul·e','Engourdi·e','Coupable'],.5):m>=7?pick(['Enthousiaste','Agité·e','Irritable','Optimiste'],.5):pick(['Calme','Joyeux·se','Fatigué·e','Anxieux·se','Reconnaissant·e'],.35),
-   trig:[...(work?['Travail']:[]),...pick(['Famille','Fatigue','Écrans tard','Social','Finances'],.15)],help:[...(walk?['Marche']:[]),...pick(['Musique','Respiration','Amis','Repos','Lecture'],.2)],
+   trig:[...(work?['Travail']:[]),...pick(['Famille','Fatigue','Écrans tard','Social','Finances','Conflit'],.17)],help:[...(walk?['Marche']:[]),...pick(['Musique','Respiration','Amis','Repos','Lecture'],.2)],
    med:rnd()<.86?'Pris':rnd()<.6?'Oublié en partie':'Pas pris',rud:m<=2?(rnd()<.5?2:1):0,note:'',flag:false,flagWho:''}}
+ Object.values(o).forEach(e=>{const n=o[addD(e.date,1)];if(n&&e.trig.includes('Écrans tard'))n.sleepH=Math.max(3.5,n.sleepH-1.5);if(e.trig.includes('Conflit'))e.mood=Math.max(1,e.mood-2)});
+ if(o[TODAY]&&!o[TODAY].trig.includes('Écrans tard'))o[TODAY].trig.push('Écrans tard');
  const k=Object.keys(o).filter(d=>o[d].mood<=3)[0];if(k){o[k].note='Réveils à 4 h toute la semaine, envie de rien.';o[k].flag=true}
  return o}
 $('#demoOn').onclick=()=>{dropJob();demoAnalyses={};demo=makeDemo();setSince();$('#demoBar').hidden=false;load(TODAY);refresh();show('jour')};
