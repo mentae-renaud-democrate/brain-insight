@@ -2,130 +2,255 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brain Insight</title>
 <meta name="description" content="Carnet de suivi de l'humeur pour les personnes bipolaires : saisie en une minute, tendances, préparation des rendez-vous.">
-<meta name="theme-color" content="#123b4a">
+<meta name="theme-color" content="#0f2f3b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Brain Insight">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:Bricolage;src:url(fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#14181f,#e9edf2);--mute:light-dark(#5b6472,#9aa5b4);
---line:light-dark(#e3e7ec,#26303b);--soft:light-dark(#f3f5f8,#18202a);
---band:light-dark(#123b4a,#0b2a36);--bandink:#f2f7f8;--acc:#e4572e;
---d2:#2f4b9a;--d1:#4f7fc9;--ok:#2f9e7a;--h1:#e3a21a;--h2:#d9502b}
+--bg:light-dark(#e9f0f1,#081a21);--card:light-dark(#ffffff,#10272f);--soft:light-dark(#eef4f4,#183540);
+--ink:light-dark(#0f2f3b,#e6f0f1);--mute:light-dark(#4d6670,#9db4bb);--line:light-dark(#d5e0e2,#234550);
+--band:#0f2f3b;--bandink:#f1f7f7;--act:light-dark(#0c6470,#8fd6d2);--actink:light-dark(#ffffff,#06242a);
+--tint:light-dark(#d9ecec,#1c4650);--acc:light-dark(#bd3a22,#ff9d85);--sos:#c23c24;
+--sleep:light-dark(#93b3bd,#456975);--sleep2:light-dark(#1f5567,#a9cdd8);
+--d1:#5b84cf;--ok:#3f9d84;--h1:#dd9a2f;
+--disp:Bricolage,Figtree,system-ui,sans-serif;--nav:64px;--sb:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body:not(.locked){padding-bottom:calc(var(--nav) + var(--sb))}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--band);color:var(--bandink)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-.top{display:flex;align-items:center;gap:12px;padding:14px 0 6px;flex-wrap:wrap}
-.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
-.top .d{opacity:.8;font-size:15px}
-.sos{margin-left:auto;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;min-height:44px}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav button{flex:none;background:none;border:0;color:var(--bandink);opacity:.75;padding:12px 14px;min-height:44px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
-nav button[aria-selected=true]{opacity:1;border-bottom-color:var(--acc)}
-main{padding:20px 0 60px}
-section[hidden]{display:none}
-h2{font-size:clamp(26px,4vw,38px);line-height:1.08;margin:6px 0 6px;font-weight:800;letter-spacing:-.015em}
-h3{font-size:18px;margin:0 0 10px}
-.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
-.q{border-top:1px solid var(--line);padding:18px 0}
-.q:first-of-type{border-top:0}
-.qh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.qh b{font-size:17px}
+a{color:var(--act)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance}
+h2{font-size:clamp(28px,6.5vw,38px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+h3{font-size:20px;line-height:1.2;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
+.lead{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.msg{color:var(--mute);font-size:15px}
+
+/* en-tête */
+header{background:var(--band);color:var(--bandink);padding-top:env(safe-area-inset-top,0px)}
+.top{display:flex;align-items:center;gap:8px;min-height:64px}
+.top h1{display:flex;align-items:center;gap:9px;font-size:19px;margin:0 auto 0 0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.top h1 svg{width:30px;flex:none}
+.sos{background:var(--sos);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:650;min-height:44px;white-space:nowrap}
+.gear{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:50%;background:none;color:var(--bandink)}
+.gear svg{width:24px;height:24px}
+.gear[aria-pressed=true]{background:rgba(255,255,255,.16)}
+header :focus-visible,.hero :focus-visible,.lock :focus-visible{outline-color:#fff}
+
+/* navigation : barre basse sur téléphone, onglets dans l'en-tête au-delà */
+nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding:0 6px var(--sb)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);border:0;background:none;color:var(--mute);font-size:12.5px;font-weight:600;border-radius:14px}
+nav svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--act)}
+nav button[aria-selected=true] svg{stroke-width:2.4}
+@media(min-width:760px){
+ body:not(.locked){padding-bottom:0}:root{--nav:0px}
+ nav{position:static;background:var(--band);border:0;padding:0 18px 10px;gap:6px;max-width:760px;margin:0 auto}
+ nav button{flex:none;flex-direction:row;height:44px;padding:0 14px;gap:8px;font-size:15px;color:#bcd0d5}
+ nav svg{width:20px;height:20px}
+ nav button[aria-selected=true]{color:#fff;background:rgba(255,255,255,.13)}
+}
+
+/* contenu */
+main{padding-bottom:40px}
+main>section{padding-top:26px}
+#v-jour{padding-top:0}
+.q{background:var(--card);border-radius:20px;padding:18px;margin-top:12px}
+.qh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.qh b{font-family:var(--disp);font-size:18px;font-weight:650;letter-spacing:-.01em}
 .qh span{color:var(--mute);font-size:14px}
-.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:10px}
-.scale button{border:0;border-radius:10px;min-height:52px;font-weight:800;font-size:17px;color:#fff;opacity:.55;transition:transform .12s,opacity .12s}
-.scale button[aria-pressed=true]{opacity:1;transform:scale(1.08);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
-.zones{display:grid;grid-template-columns:4fr 3fr 2fr 2fr;font-size:12.5px;color:var(--mute);margin-top:6px;gap:4px}
-.zones span:nth-child(2){text-align:center}.zones span:nth-child(3){text-align:center}.zones span:last-child{text-align:right}
-.desc{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--soft);min-height:44px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.seg button,.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500}
-.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.step{display:flex;align-items:center;gap:6px}
-.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:22px;font-weight:700}
-.step output{font-size:28px;font-weight:800;min-width:3.2em;text-align:center}
-.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;align-items:center;gap:10px;margin-top:8px}
-.sl output{font-weight:800;text-align:right}
-input[type=range]{width:100%;accent-color:var(--band);height:32px}
-textarea,input[type=text],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
-textarea{min-height:80px;resize:vertical}
-.more{background:none;border:0;color:var(--acc);font-weight:700;min-height:44px;padding:0 6px}
-.rud button{border-radius:12px}
-.alert{border-radius:14px;padding:14px 16px;margin-top:12px;border:2px solid var(--acc);background:light-dark(#fff3ef,#2a1712)}
-.alert.soft{border-color:var(--h1);background:light-dark(#fff8e8,#2a2210)}
-.alert p{margin:4px 0}
-.save{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
-.primary{background:var(--band);color:var(--bandink);border:0;border-radius:14px;padding:12px 26px;min-height:48px;font-weight:700;font-size:17px}
-.ghost{background:none;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-height:44px;font-weight:600}
-.msg{color:var(--mute)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
-@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpis div{background:var(--bg);padding:14px}
-.kpis b{display:block;font-size:30px;line-height:1.1;font-weight:800}
-.kpis span{font-size:14px;color:var(--mute)}
-svg{display:block;width:100%}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.seg button,.chip{border:0;background:var(--soft);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:550;transition:background .15s}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--act);color:var(--actink)}
+.even{display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:3px;background:var(--soft);border-radius:14px;padding:3px}
+.even button{padding:6px 4px;font-size:15px}
+@media(max-width:380px){.even button{font-size:14px;padding:6px 1px}.top h1 svg{display:none}nav button{font-size:11.5px;white-space:nowrap}.zones{font-size:11px}}
+
+/* le jour : la courbe des deux dernières semaines finit sur aujourd'hui */
+.hero{--m:var(--band);margin:0 calc(50% - 50vw);background:var(--band);color:var(--bandink);padding:4px 0 26px;border-radius:0 0 30px 30px;overflow:hidden;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 10%,var(--m));opacity:.42;transition:opacity .4s}
+.hero .wrap{position:relative}
+.week{display:grid;grid-template-columns:repeat(7,1fr) auto;gap:2px;margin:0 -6px 20px}
+.week button,.other{position:relative;border:0;background:none;color:inherit;border-radius:14px;min-height:62px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:12.5px}
+.week button b{font-size:16px;font-weight:650;line-height:1.2}
+.week button i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.week button[aria-pressed=true]{background:rgba(255,255,255,.16)}
+.other{width:46px;justify-content:center;gap:3px}
+.other svg{width:22px;height:22px}
+.other input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+.other:focus-within{outline:3px solid #fff}
+.hero h2{margin:0}
+.hero svg.line{display:block;width:100%;height:116px;margin:8px 0 4px;overflow:visible}
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center;min-height:92px}
+.now>b{font:700 76px/1 var(--disp);letter-spacing:-.05em;min-width:.62em;font-variant-numeric:tabular-nums}
+.now strong{display:block;font:650 20px/1.2 var(--disp)}
+.now p{margin:3px 0 0;font-size:15px;line-height:1.4;color:#dbe8ea}
+.now.none{grid-template-columns:1fr}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin-top:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scale button{border:0;height:54px;padding:0;font-weight:700;font-size:16px;transition:transform .16s,border-radius .16s}
+.scale button:first-child{border-radius:16px 0 0 16px}.scale button:last-child{border-radius:0 16px 16px 0}
+.scale button[aria-pressed=true]{transform:scale(1.12,1.22);border-radius:12px;box-shadow:0 0 0 3px #fff;position:relative;z-index:1}
+.scale button:focus-visible{z-index:2;position:relative}
+.zones{display:grid;grid-template-columns:4fr 3fr 2fr 2fr;font-size:12.5px;margin-top:12px;text-align:center;color:#dbe8ea}
+
+.sleep{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.sleep output{font:700 40px/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sleep button{width:52px;height:52px;border-radius:50%;border:0;background:var(--soft);font-size:26px;line-height:1;font-weight:500}
+.sl{display:grid;grid-template-columns:6.4em minmax(0,1fr) 1.6em;align-items:center;gap:10px;margin-top:6px}
+.sl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--act) var(--p),var(--soft) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--card);border:3px solid var(--act)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--act)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--act)}
+textarea,input[type=text],input[type=date],select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;font-size:16px;min-height:46px}
+textarea{min-height:96px;resize:vertical;margin-top:10px;display:block}
+textarea::placeholder{color:var(--mute);opacity:1}
+.more{background:none;border:0;color:var(--act);font-weight:650;min-height:44px;padding:0 8px}
+.levels{display:grid;gap:4px;margin-top:10px}
+.levels button{border:0;border-radius:12px;background:var(--soft);min-height:46px;padding:8px 14px;text-align:left}
+.levels button[data-i="0"]{display:none}
+.levels button[aria-pressed=true]{background:var(--act);color:var(--actink);font-weight:650}
+
+/* détails facultatifs, repliés */
+h3.opt{margin:30px 0 0;padding:0 4px}
+h3.opt+.msg{margin:2px 0 0;padding:0 4px}
+.fold{background:var(--card);border-radius:20px;margin-top:12px;overflow:hidden}
+.fold details+details{border-top:1px solid var(--line)}
+.fold summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:0 10px;align-items:center;padding:13px 18px;min-height:62px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:focus-visible{outline-offset:-3px;border-radius:20px}
+.fold summary b{font-family:var(--disp);font-size:17px;font-weight:650;display:block}
+.fold summary small{display:block;font-size:14.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold summary small.on{color:var(--act);font-weight:600}
+.fold summary svg{width:22px;color:var(--mute);transition:transform .2s}
+.fold details[open] summary svg{transform:rotate(180deg)}
+.fold .in{padding:0 18px 20px}.fold .in .row{margin-top:2px}
+.fold .in textarea{margin-top:0}.fold .in textarea+.row{margin-top:12px}
+
+.save{position:sticky;bottom:calc(var(--nav) + var(--sb) + 10px);z-index:4;margin-top:20px}
+.save .primary{width:100%;min-height:56px;font-size:18px;border-radius:18px;box-shadow:0 6px 22px rgba(4,28,36,.28)}
+.save .msg{display:block;text-align:center;font-weight:600;color:var(--ink);background:var(--tint);border-radius:18px;padding:15px 18px;margin-bottom:8px}
+.save .msg:empty{display:none}
+.save .primary[hidden]+.msg,.save .msg:last-child{margin-bottom:0}
+.primary{background:var(--act);color:var(--actink);border:0;border-radius:14px;padding:12px 22px;min-height:50px;font-weight:650;font-size:16.5px}
+.primary:disabled{opacity:.6;cursor:default}
+.ghost{background:var(--soft);border:0;border-radius:14px;padding:11px 18px;min-height:48px;font-weight:600}
+@media(hover:hover){.primary:hover,.sos:hover{filter:brightness(1.1)}.ghost:hover,.seg button:not([aria-pressed=true]):hover,.chip:not([aria-pressed=true]):hover{background:var(--tint)}}
+.alert{border-radius:16px;padding:16px;margin-top:14px;background:light-dark(#fbe3dc,#44201a);color:light-dark(#4f170b,#ffe4dc)}
+.alert.soft{background:light-dark(#fbeccd,#3b2f14);color:light-dark(#48330a,#fbe9c4)}
+.alert p{margin:0 0 6px}
+.alert .ghost{background:var(--card);color:var(--ink)}
+
+/* tendances */
+.panel{background:var(--card);border-radius:20px;padding:18px;margin-top:12px}
+.read{min-height:48px;margin:0 0 6px;font-size:15px;line-height:1.5}
+#ch{display:block;width:100%;touch-action:pan-y;outline:none}
+.legend{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 4px 28px}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpis b{display:block;font:700 34px/1.1 var(--disp);letter-spacing:-.03em}
+.kpis span{font-size:14.5px;color:var(--mute)}
+.finds h3{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.finds h3 svg{width:24px;flex:none}
+.f-a h3 svg{color:var(--acc)}.f-w h3 svg{color:light-dark(#96630a,#f0bf62)}.f-ok h3 svg{color:light-dark(#1d7560,#7fd3bb)}
 .list{list-style:none;padding:0;margin:0}
 .list li{padding:12px 0;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}
-.list small{display:block;color:var(--mute)}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:4px}
-.t-ok{background:light-dark(#dff3ec,#12322a);color:light-dark(#1d6b52,#8fe0c4)}
-.t-w{background:light-dark(#fdeccc,#33270d);color:light-dark(#8a5a00,#f2c66b)}
-.t-a{background:light-dark(#fde0d6,#3a1a10);color:light-dark(#a33315,#ffab92)}
-.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
-.bars .b{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
-.bars .b i{display:block;height:100%;background:var(--band)}
+.list li:first-child{border-top:0}.list li:last-child{padding-bottom:0}
+.list b{font-weight:650}
+.list small{display:block;color:var(--mute);font-size:15px}
+.bars{margin-top:8px}
+.bars div{display:grid;grid-template-columns:8.2em minmax(0,1fr) 2.8em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars .b{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bars .b i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--act)}
 .bars small{color:var(--mute);text-align:right}
-.sum{border:1px solid var(--line);border-radius:16px;padding:20px;white-space:pre-wrap;font-size:15.5px;background:var(--soft)}
-.demo{background:var(--h1);color:#1a1200;padding:8px 0;font-size:14px;font-weight:600}
-.demo .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.demo button{background:#1a1200;color:#fff;border:0;border-radius:999px;padding:6px 14px;min-height:36px}
-dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-.dl{padding:22px}
-.num{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
-.num b{font-size:24px;font-weight:800}
-.num a{color:inherit}
-footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
-footer .row{margin-top:8px}
-.empty{padding:30px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
-.lock{min-height:100vh;background:var(--band);color:var(--bandink);display:flex;align-items:center;justify-content:center;padding:24px}
-.lock>div{max-width:380px;width:100%}
-.lock h1{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:800}
-.lock p{opacity:.9}
-.lock input{font-size:28px;letter-spacing:.4em;text-align:center;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);margin-top:8px}
-.lock .primary{background:#fff;color:var(--band);width:100%;margin-top:14px}
-.lock .sos{margin:12px 0 0;width:100%}
-.lock .inst{margin-top:14px;width:100%;padding:8px 12px;font-size:15.5px;background:none;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:14px;min-height:48px;font-weight:700}
+.tbl{overflow:auto;max-height:320px;margin-top:8px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+.empty{padding:30px 24px;border-radius:20px;background:var(--card);margin-top:14px;text-align:center}
+.empty p{margin:0 0 16px;color:var(--mute)}
+summary{cursor:pointer}
+details.plain>summary{min-height:44px;display:flex;align-items:center;color:var(--act);font-weight:650}
+
+/* rendez-vous et textes */
+.sum{border-radius:16px;padding:18px;white-space:pre-wrap;font-size:16px;line-height:1.55;background:var(--soft);margin-top:12px;overflow-wrap:break-word}
+.doc{white-space:normal;background:var(--card);border-radius:20px}
+.doc h4{font:650 17px/1.3 var(--disp);margin:20px 0 4px}
+.doc p{margin:0 0 4px}.doc p:first-child{font:650 21px/1.2 var(--disp)}
+.doc ul{margin:0;padding-left:1.1em}.doc li{margin:3px 0}.doc li::marker{color:var(--act)}
 .steps{padding-left:1.3em;margin:8px 0}.steps li{margin:6px 0}
-.lock small{display:block;opacity:.75;margin-top:18px;font-size:13.5px}
-.lock .linkb{background:none;border:0;color:#fff;text-decoration:underline;padding:0;min-height:0;font-size:13.5px}
-.err{color:#ffc2b0;font-weight:600;min-height:1.5em}
+.demo{background:light-dark(#f7dfa9,#55421a);color:light-dark(#3a2902,#fdeecb);font-size:15px;font-weight:550}
+.demo .wrap{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;padding-block:8px;flex-wrap:wrap}
+.demo button{background:none;color:inherit;border:0;text-decoration:underline;font-weight:700;min-height:40px;padding:0}
+.plan label{display:block;font:650 18px/1.3 var(--disp)}
+.plan label small{display:block;font:400 15px/1.4 Figtree,system-ui,sans-serif;color:var(--mute);margin-top:2px}
+
+/* réglages */
+.set{background:var(--card);border-radius:20px;margin:10px 0 26px;overflow:hidden}
+.set button,.set label{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 18px;min-height:60px;cursor:pointer;font-weight:600}
+div.set>*+*{border-top:1px solid var(--line)}
+.set small{display:block;font-weight:400;font-size:14.5px;color:var(--mute)}
+.set label:focus-within{outline:3px solid var(--act);outline-offset:-3px;border-radius:20px}
+@media(hover:hover){.set button:hover,.set label:hover{background:var(--soft)}}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+
+dialog{border:0;border-radius:26px;padding:0;max-width:560px;width:calc(100% - 24px);max-height:calc(100dvh - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(4,22,28,.62)}
+@media(max-width:600px){dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0}}
+.dl{padding:26px 22px calc(22px + var(--sb))}
+.num{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.num b{font:700 26px/1.3 var(--disp)}
+.num a{color:var(--act);text-decoration:none;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;left:18px;right:18px;bottom:calc(var(--nav) + var(--sb) + 14px);z-index:9;max-width:520px;margin:0 auto;border-radius:16px;padding:14px 18px;background:var(--ink);color:var(--bg);font-weight:600}
+#toast:empty{display:none}
+
+/* verrou */
+.lock{min-height:100dvh;background:var(--band);color:var(--bandink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(28px + var(--sb));overflow:hidden}
+.lock>div{max-width:380px;width:100%}
+.wave{display:block;width:100vw;max-width:900px;height:auto;margin:0 0 26px;flex:none}
+.wave path{stroke-dasharray:1;animation:draw 1.5s cubic-bezier(.5,0,.2,1) both}
+.wave circle{animation:pop .35s both}
+.wave circle:nth-of-type(1){animation-delay:.5s}.wave circle:nth-of-type(2){animation-delay:.85s}.wave circle:nth-of-type(3){animation-delay:1.15s}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.lock h1{font-size:44px;line-height:1;margin:0 0 10px;font-weight:700;letter-spacing:-.03em}
+.lock p{margin:0 0 18px;font-size:17px;color:#dbe8ea}
+.lock label{font-weight:600;font-size:15px}
+.lock input{display:block;width:100%;height:60px;font-size:30px;letter-spacing:.4em;text-indent:.4em;text-align:center;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:16px;margin:6px 0 14px}
+.lock .primary{background:#fff;color:var(--band);width:100%;min-height:56px;font-size:18px;border-radius:16px}
+.lock .sos{margin:10px 0 0;width:100%;min-height:50px;border-radius:16px}
+.lock .inst{margin-top:8px;width:100%;background:none;color:#fff;border:0;min-height:46px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lock small{display:block;color:#b9ced4;margin-top:16px;font-size:14px}
+.lock .linkb{background:none;border:0;color:#fff;text-decoration:underline;padding:0;min-height:44px;font-size:14px;text-align:left}
+.lock .err{color:#ffc2b0;font-weight:600;margin:0 0 12px;font-size:15px}
+.lock .err:empty{display:none}
 body:not(.locked) .lock{display:none}
-body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display:none}
-.plan label{display:block;font-weight:700;margin:18px 0 4px}
-.plan label small{display:block;font-weight:400;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.locked{background:var(--band)}
+body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="locked">
-<div class="lock" id="lock"><div>
+<div class="lock" id="lock">
+<svg class="wave" viewBox="0 0 900 190" aria-hidden="true"><path pathLength="1" d="M-20 120 C70 120 90 40 190 40 S330 150 440 150 S580 70 680 70 S820 110 920 100" fill="none" stroke="#f1f7f7" stroke-width="7" stroke-linecap="round"/><circle cx="190" cy="40" r="15" fill="#6f9fe0"/><circle cx="440" cy="150" r="15" fill="#4bb394"/><circle cx="680" cy="70" r="15" fill="#e8b04a"/></svg>
+<div>
  <h1>Brain Insight</h1>
  <p id="lockTxt">Ton carnet est protégé par un code.</p>
  <form id="lockForm" autocomplete="off">
@@ -135,63 +260,42 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
   <p class="err" id="lockErr" role="alert"></p>
   <button class="primary" type="submit" id="lockBtn">Ouvrir</button>
  </form>
- <button class="inst" type="button" data-install hidden>Installer l'app sur mon téléphone ou ordinateur</button>
  <button class="sos" type="button" data-sos>Besoin d'aide maintenant</button>
+ <button class="inst" type="button" data-install hidden>Installer l'app sur cet appareil</button>
  <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Seule exception : l'analyse IA, si tu l'actives et la demandes. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
  <small><button type="button" class="linkb" id="resetAll" hidden>Code oublié : tout effacer et recommencer</button></small>
 </div></div>
 <header>
- <div class="wrap">
-  <div class="top"><h1>Brain Insight</h1><span class="d" id="today"></span><button class="sos" id="sosBtn" type="button">Besoin d'aide maintenant</button></div>
-  <nav role="tablist" aria-label="Sections">
-   <button role="tab" id="tab-jour" aria-selected="true" data-v="jour">Aujourd'hui</button>
-   <button role="tab" id="tab-tendances" aria-selected="false" data-v="tendances">Ce qui va, ce qui coince</button>
-   <button role="tab" id="tab-rdv" aria-selected="false" data-v="rdv">Préparer un rendez-vous</button>
-   <button role="tab" id="tab-plan" aria-selected="false" data-v="plan">Mon plan de sécurité</button>
-  </nav>
- </div>
+ <div class="wrap top"><h1><svg viewBox="80 170 352 192" aria-hidden="true"><path d="M96 300 C150 300 160 200 214 200 S280 330 334 330 S390 230 416 230" fill="none" stroke="#f2f7f8" stroke-width="34" stroke-linecap="round"/><circle cx="214" cy="200" r="30" fill="#6f9fe0"/><circle cx="334" cy="330" r="30" fill="#4bb394"/><circle cx="404" cy="230" r="28" fill="#e8b04a"/></svg>Brain Insight</h1><button class="sos" id="sosBtn" type="button">Besoin d'aide</button><button class="gear" id="gear" type="button" aria-pressed="false" aria-label="Réglages et sauvegardes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></div>
+ <nav role="tablist" aria-label="Sections">
+  <button role="tab" id="tab-jour" aria-controls="v-jour" aria-selected="true" data-v="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Aujourd'hui</button>
+  <button role="tab" id="tab-tendances" aria-controls="v-tendances" aria-selected="false" data-v="tendances"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3 0 3.500-7 6.500-7s3.500 8 6.500 8 3-5 5-5"/></svg>Tendances</button>
+  <button role="tab" id="tab-rdv" aria-controls="v-rdv" aria-selected="false" data-v="rdv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-6l-4 3.500V17H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5zM8 9.500h8M8 12.500h5"/></svg>Rendez-vous</button>
+  <button role="tab" id="tab-plan" aria-controls="v-plan" aria-selected="false" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 19 6v5.500c0 4.300-2.900 7.500-7 9-4.100-1.500-7-4.700-7-9V6z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg>Mon plan</button>
+ </nav>
 </header>
-<div class="demo" id="demoBar" hidden><div class="wrap">Tu regardes des données d'exemple inventées, rien n'est enregistré. <button type="button" id="demoOff">Revenir à mes données</button></div></div>
+<div class="demo" id="demoBar" hidden><div class="wrap">Données d'exemple inventées, rien n'est enregistré. <button type="button" id="demoOff">Revenir à mes données</button></div></div>
 
 <main class="wrap">
-<section id="v-jour">
- <h2>Comment ça va aujourd'hui ?</h2>
- <p class="lead">Une minute, pas plus. Seule l'humeur est indispensable, le reste se remplit si tu as l'énergie.</p>
- <div class="row" style="margin-top:-6px;margin-bottom:6px"><label for="dateIn" class="msg">Jour</label><input type="date" id="dateIn" style="width:auto"></div>
+<section id="v-jour" role="tabpanel" aria-labelledby="tab-jour">
+ <div class="hero" id="hero"><div class="wrap">
+  <div class="week" id="week"></div>
+  <h2 id="dayTitle">Comment ça va aujourd'hui ?</h2>
+  <svg class="line" id="heroLine" aria-hidden="true"></svg>
+  <div class="now none" id="moodDesc" aria-live="polite"></div>
+  <div class="scale" id="mood" role="group" aria-label="Humeur de 0 à 10"></div>
+  <div class="zones" aria-hidden="true"><span>Dépression</span><span>Équilibre</span><span>Hypomanie</span><span>Manie</span></div>
+ </div></div>
 
  <div class="q">
-  <div class="qh"><b>Humeur</b><span>0 très bas · 5 stable · 10 très haut</span></div>
-  <div class="scale" id="mood"></div>
-  <div class="zones"><span>Dépression</span><span>Équilibre</span><span>Hypomanie</span><span>Manie</span></div>
-  <div class="desc" id="moodDesc">Touche le chiffre qui te ressemble le plus.</div>
+  <div class="qh"><b>Sommeil de la nuit</b></div>
+  <div class="sleep"><button type="button" id="slMinus" aria-label="Moins une demi-heure">−</button><output id="slH">7 h</output><button type="button" id="slPlus" aria-label="Plus une demi-heure">+</button></div>
+  <div class="row seg even" id="slQ"></div>
  </div>
 
  <div class="q">
-  <div class="qh"><b>Sommeil de la nuit dernière</b></div>
-  <div class="row">
-   <div class="step"><button type="button" id="slMinus" aria-label="Moins une demi-heure">−</button><output id="slH">7 h</output><button type="button" id="slPlus" aria-label="Plus une demi-heure">+</button></div>
-   <div class="row seg" id="slQ" style="margin-top:0"></div>
-  </div>
- </div>
-
- <div class="q">
-  <div class="qh"><b>En un coup d'œil</b><span>0 à 10</span></div>
+  <div class="qh"><b>Mon état</b><span>de 0 à 10</span></div>
   <div id="sliders"></div>
- </div>
-
- <div class="q">
-  <div class="qh"><b>Émotions</b><span>autant que tu veux</span></div>
-  <div class="row" id="emo"></div>
- </div>
-
- <div class="q">
-  <div class="qh"><b>Déclencheurs</b><span>ce qui a pesé aujourd'hui</span></div>
-  <div class="row" id="trig"></div>
- </div>
-
- <div class="q">
-  <div class="qh"><b>Ce qui m'a aidé</b></div>
-  <div class="row" id="help"></div>
  </div>
 
  <div class="q">
@@ -201,32 +305,37 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
 
  <div class="q">
   <div class="qh"><b>Idées noires</b><span>pensées de mort ou de suicide</span></div>
-  <div class="row seg rud" id="rud"></div>
-  <div id="rudAlert"></div>
+  <div class="row seg" id="rudAsk"><button type="button" data-r="0">Aucune</button><button type="button" data-r="1">Oui, j'en ai eu</button></div>
+  <div class="levels" id="rud"></div>
+  <div id="rudAlert" aria-live="polite"></div>
  </div>
 
- <div class="q">
-  <div class="qh"><b>Un mot sur la journée</b><span>facultatif</span></div>
-  <textarea id="note" placeholder="Ce qui s'est passé, ce que j'ai remarqué…"></textarea>
-  <div class="row"><button type="button" class="chip" id="flag" aria-pressed="false">À aborder au prochain rendez-vous</button>
-   <select id="flagWho" style="width:auto" aria-label="Avec qui"><option value="">Avec n'importe quel soignant</option><option>Psychiatre</option><option>Psychologue</option><option>Infirmière</option></select></div>
+ <h3 class="opt">Si tu as l'énergie</h3>
+ <p class="msg">Ces détails rendent tes tendances et tes rendez-vous plus précis.</p>
+ <div class="fold">
+  <details id="d-emo"><summary><span><b>Émotions</b><small id="sum-emo" data-ph="Ce que tu as ressenti">Ce que tu as ressenti</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="in"><div class="row" id="emo"></div></div></details>
+  <details id="d-trig"><summary><span><b>Déclencheurs</b><small id="sum-trig" data-ph="Ce qui a pesé">Ce qui a pesé</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="in"><div class="row" id="trig"></div></div></details>
+  <details id="d-help"><summary><span><b>Ce qui m'a aidé</b><small id="sum-help" data-ph="Marche, musique, repos…">Marche, musique, repos…</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="in"><div class="row" id="help"></div></div></details>
+  <details id="d-note"><summary><span><b>Un mot sur la journée</b><small id="sum-note" data-ph="Ce qui s’est passé, ce que tu as remarqué">Ce qui s’est passé, ce que tu as remarqué</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="in"><textarea id="note" aria-label="Un mot sur la journée" placeholder="Ce qui s'est passé, ce que j'ai remarqué…"></textarea>
+   <div class="row"><button type="button" class="chip" id="flag" aria-pressed="false">À aborder au prochain rendez-vous</button>
+   <select id="flagWho" style="width:auto" aria-label="Avec qui"><option value="">Avec n'importe quel soignant</option><option>Psychiatre</option><option>Psychologue</option><option>Infirmière</option></select></div></div></details>
  </div>
 
- <div class="save"><button class="primary" type="button" id="saveBtn">Enregistrer ma journée</button><span class="msg" id="saveMsg" role="status"></span></div>
+ <div class="save"><span class="msg" id="saveMsg" role="status"></span><button class="primary" type="button" id="saveBtn">Enregistrer ma journée</button></div>
 </section>
 
-<section id="v-tendances" hidden>
+<section id="v-tendances" role="tabpanel" aria-labelledby="tab-tendances" hidden>
  <h2 id="trendTitle">Ce qui va, ce qui coince</h2>
- <div class="row seg" id="period"></div>
+ <div class="row seg even" id="period"></div>
  <div id="trendBody"></div>
 </section>
 
-<section id="v-rdv" hidden>
+<section id="v-rdv" role="tabpanel" aria-labelledby="tab-rdv" hidden>
  <h2>Préparer un rendez-vous</h2>
- <p class="lead">Choisis le soignant et la période. La synthèse se construit à partir de ton suivi, tu peux la relire, ajouter tes questions puis la copier ou l'enregistrer. L'analyse IA, si tu la demandes, relit chaque journée de la période.</p>
- <div class="row seg" id="who"></div>
- <div class="row"><label for="since" class="msg">Depuis mon dernier rendez-vous, le</label><input type="date" id="since" style="width:auto"></div>
- <p class="msg" id="sinceMsg" style="margin:6px 0 0"></p>
+ <p class="lead">Choisis qui tu vas voir. Ta synthèse se prépare toute seule à partir de ton carnet.</p>
+ <div class="q"><div class="row seg even" id="who" style="margin-top:0"></div>
+ <div class="row" style="justify-content:space-between"><label for="since">Mon dernier rendez-vous</label><input type="date" id="since" style="width:auto"></div>
+ <p class="msg" id="sinceMsg" style="margin:8px 0 0"></p></div>
  <div class="q"><div class="qh"><b>Mes questions pour ce rendez-vous</b><span>une par ligne</span></div><textarea id="questions" placeholder="Est-ce que je peux décaler la prise du soir ?&#10;Comment gérer les réveils à 4 h ?"></textarea></div>
  <div class="q">
   <div class="qh"><b>Analyse IA de la période</b><span id="aiInfo"></span></div>
@@ -237,42 +346,48 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
   <div class="sum" id="aiOut" hidden></div>
   <div class="row" id="aiActs" hidden><button class="ghost" type="button" id="aiCopy">Copier l'analyse</button><button class="ghost" type="button" id="aiDel">Supprimer l'analyse</button></div>
  </div>
- <div class="q" style="padding-bottom:10px"><div class="qh"><b>Synthèse de mon suivi</b><span>calculée sur ton appareil</span></div></div>
- <div class="sum" id="summary" aria-live="polite"></div>
+ <h3 class="opt">Synthèse de mon suivi</h3><p class="msg">Calculée sur ton appareil, prête à montrer ou à envoyer.</p>
+ <div class="sum doc" id="summary"></div>
  <div class="row"><button class="primary" type="button" id="copyBtn">Copier la synthèse</button><button class="ghost" type="button" id="dlSum">Enregistrer en fichier texte</button><span class="msg" id="copyMsg" role="status"></span></div>
 </section>
 
-<section id="v-plan" hidden class="plan">
+<section id="v-plan" role="tabpanel" aria-labelledby="tab-plan" hidden class="plan">
  <h2>Mon plan de sécurité</h2>
- <p class="lead">À remplir à tête reposée, idéalement avec ton psychiatre ou ton infirmière. Il s'affiche quand tu appuies sur « Besoin d'aide maintenant ». Tout est enregistré automatiquement, chiffré sur ton téléphone.</p>
+ <p class="lead">À remplir à tête reposée, idéalement avec ton psychiatre ou ton infirmière. Il reste accessible depuis « Besoin d'aide ». Tout s'enregistre au fur et à mesure, chiffré sur ton appareil.</p>
  <div id="planF"></div>
  <p class="msg" id="planMsg" role="status"></p>
 </section>
-</main>
 
-<footer><div class="wrap">
- <b>Mes données</b>
- <p style="margin:4px 0" id="storeMsg">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes une analyse IA. Fais une sauvegarde de temps en temps.</p>
- <div class="row">
-  <button class="ghost" type="button" id="demoOn">Voir avec des données d'exemple</button>
-  <button class="ghost" type="button" data-install hidden>Installer l'app</button>
-  <button class="ghost" type="button" id="lockNow">Verrouiller</button>
-  <button class="ghost" type="button" id="csvBtn">Exporter en tableur (CSV)</button>
-  <button class="ghost" type="button" id="jsonBtn">Sauvegarde complète (JSON)</button>
-  <label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">Importer une sauvegarde<input type="file" id="imp" accept=".json,application/json" hidden></label>
+<section id="v-reglages" hidden>
+ <h2>Réglages</h2>
+ <p class="lead" id="storeMsg" role="status">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes une analyse IA. Fais une sauvegarde de temps en temps.</p>
+ <h3>Mes données</h3>
+ <div class="set">
+  <button type="button" id="jsonBtn">Faire une sauvegarde<small>Un fichier complet, non chiffré : range-le en lieu sûr</small></button>
+  <label>Importer une sauvegarde<small>Retrouver son carnet sur un nouvel appareil</small><input class="vh" type="file" id="imp" accept=".json,application/json"></label>
+  <button type="button" id="csvBtn">Exporter en tableur<small>Fichier CSV, pour Excel ou Numbers</small></button>
  </div>
- <p style="margin-top:14px">Brain Insight est un carnet personnel. Il ne pose pas de diagnostic et ne remplace pas l'avis de tes soignants.</p>
-</div></footer>
+ <h3>L'app</h3>
+ <div class="set">
+  <button type="button" id="lockNow">Verrouiller maintenant<small>Se fait aussi tout seul après 2 minutes en arrière-plan</small></button>
+  <button type="button" data-install hidden>Installer l'app<small>Sur l'écran d'accueil, utilisable sans connexion</small></button>
+  <button type="button" id="demoOn">Voir avec des données d'exemple<small>Pour découvrir l'app sans toucher à ton carnet</small></button>
+ </div>
+ <p class="msg">Brain Insight est un carnet personnel. Il ne pose pas de diagnostic et ne remplace pas l'avis de tes soignants.</p>
+</section>
+</main>
+<div id="toast" role="alert"></div>
+
 
 <dialog id="inst"><div class="dl">
- <h2 style="font-size:28px">Installer Brain Insight</h2>
+ <h2>Installer Brain Insight</h2>
  <p>Une fois installée, l'app s'ouvre comme une application, depuis ton écran d'accueil ou ton ordinateur, même sans connexion.</p>
  <div id="instMine"></div>
  <details style="margin-top:12px"><summary>Autres appareils</summary><div id="instAll"></div></details>
  <div class="row"><button class="primary" type="button" id="instClose">Compris</button></div>
 </div></dialog>
 <dialog id="aiDlg" aria-labelledby="aiDlgT"><div class="dl">
- <h2 style="font-size:28px" id="aiDlgT">Avant d'utiliser l'IA</h2>
+ <h2 id="aiDlgT">Avant d'utiliser l'IA</h2>
  <p>Pour cette analyse, et seulement quand tu appuies sur le bouton, ton suivi quitte ton appareil. Il est envoyé à <b>Claude</b>, l'IA de la société américaine <b>Anthropic</b>.</p>
  <ul class="steps">
   <li><b>Ce qui part :</b> chaque journée de la période (humeur, sommeil, émotions, déclencheurs, traitement, idées noires, notes) et tes questions. Si tes notes citent des noms, ils partent aussi.</li>
@@ -290,7 +405,7 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
  </form>
 </div></dialog>
 <dialog id="sos"><div class="dl">
- <h2 style="font-size:28px">Tu n'es pas seul·e</h2>
+ <h2>Tu n'es pas seul·e</h2>
  <p>Si tu te sens en danger ou si tu penses à passer à l'acte, appelle maintenant. Ces numéros sont gratuits et ouverts jour et nuit.</p>
  <div class="num"><span>Prévention du suicide</span><a href="tel:3114"><b>3114</b></a></div>
  <div class="num"><span>SAMU, urgence vitale</span><a href="tel:15"><b>15</b></a></div>
@@ -325,7 +440,8 @@ const MOOD=[
  ['Hypomanie','Estime de soi gonflée, pensées et paroles rapides, multitâche qui n\'avance pas.'],
  ['Manie','Perte de contact avec la réalité, plus de sommeil, méfiance.'],
  ['Manie','Perte du jugement, dépenses excessives, idées délirantes.']];
-const MC=['#25307a','#2f4b9a','#4f7fc9','#5f9fcf','#3aa68a','#2f9e7a','#5fae5a','#e3a21a','#e07f1f','#d9502b','#b8321c'];
+const MC=['#4353ad','#4a68bd','#6390d6','#78b0de','#55b8a8','#4bb394','#7dbd72','#e8b04a','#e6924a','#de7350','#bb3f38'];
+const MI=i=>i<2||i>9?'#fff':'#0a222b'; // encre lisible sur chaque couleur
 const zone=m=>m<=3?'bas':m<=6?'eq':'haut';
 const SLQ=['Mauvaise','Moyenne','Bonne','Excellente'];
 const SL=[['energie','Énergie'],['anxiete','Anxiété'],['irrit','Irritabilité'],['stress','Stress']];
@@ -351,14 +467,16 @@ async function persist(){if(!key)return;const iv=crypto.getRandomValues(new Uint
  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify({entries:store,plan,questions,rdv,ai,analyses})));
  localStorage.setItem(VK,JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}))}
 let chain=Promise.resolve();
-const persistLocal=()=>{chain=chain.then(persist).catch(()=>{$('#storeMsg').textContent='Attention : l\'enregistrement sur cet appareil a échoué.'})};
+const persistLocal=()=>{chain=chain.then(persist).catch(()=>{toast('L\'enregistrement sur cet appareil a échoué. Fais une sauvegarde depuis les réglages.')})};
 const saveRemote=()=>{};
+let toastT=null;
+function toast(t){$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',8000)}
 
 // ---------- état du formulaire ----------
-let f;
+let f,clean='',rudOpen=false;
+const dirty=()=>JSON.stringify(f)!==clean;
 function blank(date){return{date,mood:null,sleepH:7,sleepQ:null,energie:5,anxiete:3,irrit:2,stress:3,emo:[],trig:[],help:[],med:null,rud:0,note:'',flag:false,flagWho:''}}
-function load(date){f=Object.assign(blank(date),JSON.parse(JSON.stringify(data()[date]||{})));f.date=date;renderForm()}
-let t0=Date.now();
+function load(date){f=Object.assign(blank(date),JSON.parse(JSON.stringify(data()[date]||{})));f.date=date;rudOpen=f.rud>0;clean=JSON.stringify(f);$('#saveMsg').textContent='';document.querySelectorAll('.fold details').forEach(d=>d.open=false);renderForm()}
 
 function toggleBtns(el,arr,key,multi){
  el.innerHTML=arr.map((v,i)=>`<button type="button" class="${multi?'chip':''}" data-i="${i}" aria-pressed="false">${esc(v)}</button>`).join('');
@@ -368,11 +486,17 @@ function toggleBtns(el,arr,key,multi){
 }
 function paintSet(el,arr,key){el.querySelectorAll('button').forEach(b=>{const v=arr[+b.dataset.i];const on=key==='rud'?f.rud===+b.dataset.i:Array.isArray(f[key])?f[key].includes(v):f[key]===v;b.setAttribute('aria-pressed',on)})}
 
-$('#mood').innerHTML=MC.map((c,i)=>`<button type="button" data-m="${i}" style="background:${c}" aria-pressed="false" aria-label="Humeur ${i}, ${MOOD[i][0]}">${i}</button>`).join('');
-$('#mood').onclick=e=>{const b=e.target.closest('button');if(!b)return;f.mood=+b.dataset.m;paint()};
+$('#mood').innerHTML=MC.map((c,i)=>`<button type="button" data-m="${i}" style="background:${c};color:${MI(i)}" aria-pressed="false" aria-label="Humeur ${i}, ${MOOD[i][0]}">${i}</button>`).join('');
+const setMood=m=>{if(f.mood===m)return;f.mood=m;paint()};
+let slid=false,downM=0;
+const moodAt=e=>{const r=$('#mood').getBoundingClientRect();return Math.max(0,Math.min(10,Math.floor((e.clientX-r.left)/r.width*11)))};
+$('#mood').onpointerdown=e=>{slid=false;downM=moodAt(e)};
+$('#mood').onclick=e=>{const b=e.target.closest('button');if(b&&!slid)setMood(+b.dataset.m);slid=false};
+// Le doigt peut aussi glisser le long de l'échelle
+$('#mood').onpointermove=e=>{if(!e.buttons)return;const m=moodAt(e);if(m!==downM)slid=true;if(slid)setMood(m)};
 toggleBtns($('#slQ'),SLQ,'sleepQ');
 $('#sliders').innerHTML=SL.map(([k,l])=>`<div class="sl"><label for="s-${k}">${l}</label><input type="range" min="0" max="10" step="1" id="s-${k}"><output id="o-${k}"></output></div>`).join('');
-SL.forEach(([k])=>{$('#s-'+k).oninput=e=>{f[k]=+e.target.value;$('#o-'+k).textContent=f[k]}});
+SL.forEach(([k])=>{$('#s-'+k).oninput=e=>{f[k]=+e.target.value;paint()}});
 let emoAll=false;
 function renderEmo(){const list=emoAll?EMO_TOP.concat(EMO_MORE):EMO_TOP;toggleBtns($('#emo'),list,'emo',true);
  $('#emo').insertAdjacentHTML('beforeend',`<button type="button" class="more" id="emoMore">${emoAll?'Moins':'Plus d\'émotions'}</button>`);
@@ -382,39 +506,82 @@ toggleBtns($('#trig'),TRIG,'trig',true);
 toggleBtns($('#help'),HELP,'help',true);
 toggleBtns($('#med'),MED,'med');
 toggleBtns($('#rud'),RUD,'rud');
+$('#rudAsk').onclick=e=>{const b=e.target.closest('button');if(!b)return;rudOpen=b.dataset.r==='1';if(!rudOpen)f.rud=0;paint()};
 $('#slMinus').onclick=()=>{f.sleepH=Math.max(0,f.sleepH-.5);paint()};
 $('#slPlus').onclick=()=>{f.sleepH=Math.min(16,f.sleepH+.5);paint()};
-$('#note').oninput=e=>f.note=e.target.value;
+$('#note').oninput=e=>{f.note=e.target.value;paintSave();paintFolds()};
 $('#flag').onclick=()=>{f.flag=!f.flag;paint()};
-$('#flagWho').onchange=e=>f.flagWho=e.target.value;
-$('#dateIn').max=TODAY;
-$('#dateIn').onchange=e=>{if(e.target.value){load(e.target.value);t0=Date.now()}};
+$('#flagWho').onchange=e=>{f.flagWho=e.target.value;paintSave()};
+$('#week').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.d)};
+$('#week').onchange=e=>{const v=e.target.value;if(v&&v<=TODAY)load(v)};
+
+// La courbe des 13 jours précédents, terminée par le point du jour choisi
+let heroM=null,heroRaf=0;
+function drawHero(m){
+ const svg=$('#heroLine'),W=svg.clientWidth,H=116;if(!W)return;
+ const x=i=>6+i*(W-24)/13,y=v=>H-12-v/10*(H-24),pts=[];
+ for(let i=0;i<13;i++){const e=data()[addD(f.date,i-13)];if(e&&e.mood!=null)pts.push([i,e.mood])}
+ if(m!=null)pts.push([13,m]);
+ let s=`<rect x="0" y="${y(6.5)}" width="${W}" height="${y(3.5)-y(6.5)}" rx="8" fill="#fff" opacity=".07"/>`;
+ for(let k=1;k<pts.length;k++){const[a,b]=[pts[k-1],pts[k]],X=x(a[0]),Z=x(b[0]),mid=(X+Z)/2,gap=b[0]-a[0]>1;
+  s+=`<path d="M${X},${y(a[1])}C${mid},${y(a[1])} ${mid},${y(b[1])} ${Z},${y(b[1])}" fill="none" stroke="#f1f7f7" stroke-width="${gap?1.5:2.5}" stroke-linecap="round" ${gap?'stroke-dasharray="2 6" opacity=".6"':''}/>`}
+ pts.forEach(([i,v])=>{if(i<13)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${MC[v]}" stroke="#f1f7f7" stroke-width="1.5"/>`});
+ s+=m==null?`<circle cx="${x(13)}" cy="${y(5)}" r="11" fill="none" stroke="#f1f7f7" stroke-width="2" stroke-dasharray="4 4"/>`
+  :`<circle cx="${x(13)}" cy="${y(m)}" r="12" fill="${MC[Math.round(m)]}" stroke="#fff" stroke-width="3"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+function moveHero(){
+ cancelAnimationFrame(heroRaf);const to=f.mood,from=heroM;
+ if(to==null||from==null||from===to||matchMedia('(prefers-reduced-motion:reduce)').matches){heroM=to;drawHero(to);return}
+ const t=performance.now(),go=n=>{const p=Math.min(1,Math.max(0,(n-t)/260)),k=1-(1-p)**3;heroM=from+(to-from)*k;drawHero(heroM);if(p<1)heroRaf=requestAnimationFrame(go);else heroM=to};
+ heroRaf=requestAnimationFrame(go);
+}
+new ResizeObserver(()=>{if(f)drawHero(heroM)}).observe($('#hero'));
+
+function renderWeek(){
+ const late=addD(f.date,3),end=f.date>addD(TODAY,-7)||late>TODAY?TODAY:late;
+ $('#week').innerHTML=[6,5,4,3,2,1,0].map(n=>{const d=addD(end,-n),e=data()[d],m=e&&e.mood;
+  return `<button type="button" data-d="${d}" aria-pressed="${d===f.date}" aria-label="${fmt(d)}, ${m!=null?'humeur '+m:'non rempli'}"><span>${parse(d).toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')}</span><b>${parse(d).getDate()}</b><i${m!=null?` style="background:${MC[m]};box-shadow:0 0 0 1.5px #f1f7f7"`:''}></i></button>`}).join('')
+  +`<label class="other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg><input type="date" id="dateIn" aria-label="Choisir un autre jour" max="${TODAY}" value="${f.date}"></label>`;
+}
+function paintSave(){
+ const ex=data()[f.date],d=dirty();$('#saveBtn').hidden=!d&&!!ex||!d&&f.mood==null;
+ $('#saveBtn').textContent=ex?'Mettre à jour ma journée':'Enregistrer ma journée';
+ if(d)$('#saveMsg').textContent='';
+}
+function paintFolds(){
+ const set=(k,t)=>{const el=$('#sum-'+k);el.textContent=t||el.dataset.ph;el.classList.toggle('on',!!t)};
+ set('emo',f.emo.join(', '));set('trig',f.trig.join(', '));set('help',f.help.join(', '));set('note',f.note.trim());
+}
 
 function paint(){
  $('#mood').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===f.mood));
- $('#moodDesc').innerHTML=f.mood==null?'Touche le chiffre qui te ressemble le plus.':`<b>${f.mood} · ${esc(MOOD[f.mood][0])}</b> · ${esc(MOOD[f.mood][1])}`;
+ $('#moodDesc').classList.toggle('none',f.mood==null);
+ $('#moodDesc').innerHTML=f.mood==null?'<div><strong>Touche ou glisse sur l\'échelle</strong><p>Le chiffre qui te ressemble le plus. Le reste est facultatif.</p></div>':`<b>${f.mood}</b><div><strong>${esc(MOOD[f.mood][0])}</strong><p>${esc(MOOD[f.mood][1])}</p></div>`;
+ $('#hero').style.setProperty('--m',f.mood==null?'var(--band)':MC[f.mood]);moveHero();
  $('#slH').textContent=String(f.sleepH).replace('.',',')+' h';
  paintSet($('#slQ'),SLQ,'sleepQ');
- SL.forEach(([k])=>{$('#s-'+k).value=f[k];$('#o-'+k).textContent=f[k]});
+ SL.forEach(([k])=>{$('#s-'+k).value=f[k];$('#s-'+k).style.setProperty('--p',f[k]*10+'%');$('#o-'+k).textContent=f[k]});
  paintSet($('#emo'),emoAll?EMO_TOP.concat(EMO_MORE):EMO_TOP,'emo');
  paintSet($('#trig'),TRIG,'trig');paintSet($('#help'),HELP,'help');paintSet($('#med'),MED,'med');paintSet($('#rud'),RUD,'rud');
+ $('#rudAsk').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.r==='1')===rudOpen));$('#rud').hidden=!rudOpen;
  $('#flag').setAttribute('aria-pressed',f.flag);
  $('#rudAlert').innerHTML=f.rud>=5?`<div class="alert"><p><b>Merci de l'avoir noté. Ce que tu traverses est sérieux et tu mérites de l'aide tout de suite.</b></p><p>Appelle le <b>3114</b> (prévention du suicide, 24 h/24) ou le <b>15</b>. Si tu peux, préviens une personne de confiance et éloigne ce qui pourrait te mettre en danger.</p><div class="row"><button type="button" class="primary" data-sos>Voir les numéros et mon plan</button></div></div>`
-  :f.rud>=3?`<div class="alert soft"><p><b>Ces pensées comptent, et en parler aide.</b></p><p>Pense à en parler à ton psychiatre ou à ton infirmière rapidement. Le <b>3114</b> répond aussi jour et nuit, même juste pour parler.</p><div class="row"><button type="button" class="ghost" data-sos>Mon plan de sécurité</button></div></div>`:'';
- const ex=data()[f.date];
- $('#saveBtn').textContent=ex?'Mettre à jour ma journée':'Enregistrer ma journée';
+  :f.rud>=3?`<div class="alert soft"><p><b>Ces pensées comptent, et en parler aide.</b></p><p>Pense à en parler à ton psychiatre ou à ton infirmière rapidement. Le <b>3114</b> répond aussi jour et nuit, même juste pour parler.</p><div class="row"><button type="button" class="ghost" data-sos>Mon plan de sécurité</button></div></div>`
+  :rudOpen&&!f.rud?'<p class="msg" style="margin:12px 0 0">Merci de le noter. Choisis ce qui s\'en rapproche le plus. Le <b>3114</b> répond jour et nuit, même juste pour parler.</p>':'';
+ paintSave();paintFolds();
 }
-function renderForm(){$('#dateIn').value=f.date;$('#note').value=f.note;$('#flagWho').value=f.flagWho;paint()}
+function renderForm(){heroM=null;$('#dayTitle').textContent=f.date===TODAY?'Comment ça va aujourd\'hui ?':`Comment ça allait ${fmt(f.date)} ?`;$('#note').value=f.note;$('#flagWho').value=f.flagWho;renderWeek();paint()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-sos]'))openSos()});
 
 $('#saveBtn').onclick=()=>{
  if(f.mood==null){$('#saveMsg').textContent='Choisis au moins ton humeur du jour.';$('#mood').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(rudOpen&&!f.rud){$('#saveMsg').textContent='Choisis un niveau pour les idées noires, ou « Aucune ».';$('#rudAsk').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(demo){$('#saveMsg').textContent='Mode exemple : rien n\'est enregistré.';return}
  const e=JSON.parse(JSON.stringify(f));e.savedAt=new Date().toISOString();
  store[e.date]=e;persistLocal();saveRemote(e);
- const s=Math.round((Date.now()-t0)/1000);
- $('#saveMsg').textContent=`C'est noté pour ${fmt(e.date)}${s<600?`, en ${s} s`:''}. Prends soin de toi.`;
- paint();
+ clean=JSON.stringify(f);renderWeek();paint();
+ $('#saveMsg').textContent=`C'est noté pour ${e.date===TODAY?'aujourd\'hui':fmt(e.date)}. Prends soin de toi.`;
 };
 
 // ---------- tendances ----------
@@ -469,46 +636,50 @@ function chart(es,from,to){
  return {days,byD};
 }
 function drawChart(){
- const svg=$('#ch');if(!svg)return;const W=svg.clientWidth||600,H=260,L=28,R=8,T=10,B=24,ph=H-T-B;
- const {days,byD}=svg._d;const n=days.length,step=(W-L-R)/n;const y=m=>T+ph-(m/10)*ph;
- let s='';
- [[0,3.5,'var(--d1)'],[3.5,6.5,'var(--ok)'],[6.5,10,'var(--h1)']].forEach(([a,b,c])=>s+=`<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="${c}" opacity=".09"/>`);
- [0,5,10].forEach(v=>s+=`<text x="${L-6}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${v}</text>`);
- days.forEach((d,i)=>{const e=byD[d];if(e&&e.sleepH!=null){const h=Math.min(e.sleepH,12)/12*ph*.45;s+=`<rect x="${L+i*step+step*.18}" y="${T+ph-h}" width="${step*.64}" height="${h}" rx="2" fill="var(--band)" opacity="${e.sleepH<6?.75:.3}"><title>${fmtS(d)} : ${String(e.sleepH).replace('.',',')} h de sommeil</title></rect>`}});
- let p='';days.forEach((d,i)=>{const e=byD[d];if(!e){p+=' ';return}p+=(p.endsWith(' ')||!p?'M':'L')+(L+i*step+step/2).toFixed(1)+','+y(e.mood).toFixed(1)});
- s+=`<path d="${p.trim().split(' ').filter(Boolean).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
- days.forEach((d,i)=>{const e=byD[d];if(e)s+=`<circle cx="${L+i*step+step/2}" cy="${y(e.mood)}" r="${n>45?3:4.5}" fill="${MC[e.mood]}" stroke="var(--bg)" stroke-width="1.5"><title>${fmtS(d)} : humeur ${e.mood}</title></circle>`;
-  if(e&&e.rud>=3)s+=`<text x="${L+i*step+step/2}" y="${T+10}" font-size="13" text-anchor="middle" fill="var(--acc)" font-weight="800">!</text>`});
- const lab=[0,Math.floor(n/2),n-1];lab.forEach((i,k)=>s+=`<text x="${L+i*step+step/2}" y="${H-6}" font-size="12" text-anchor="${k===0?'start':k===2?'end':'middle'}" fill="currentColor" opacity=".6">${fmtS(days[i])}</text>`);
+ const svg=$('#ch');if(!svg)return;const W=svg.clientWidth||600,L=32,R=6,T=10,ph=190,S=T+ph+42,sh=70,H=S+sh+24;
+ const {days,byD}=svg._d,n=days.length,step=(W-L-R)/n,x=i=>L+i*step+step/2,y=m=>T+ph-m/10*ph,sy=h=>S+sh-Math.min(h,12)/12*sh;
+ const tx=(X,Y,t,a='end')=>`<text x="${X}" y="${Y}" font-size="12.5" text-anchor="${a}" fill="var(--mute)">${t}</text>`;
+ let s=`<rect x="${L}" y="${y(6.5)}" width="${W-L-R}" height="${y(3.5)-y(6.5)}" rx="6" fill="var(--ok)" opacity=".16"/>`;
+ [0,5,10].forEach(v=>s+=tx(L-8,y(v)+4,v));
+ s+=`<line x1="${L}" x2="${W-R}" y1="${sy(8)}" y2="${sy(8)}" stroke="var(--line)"/>`+tx(L-8,sy(8)+4,'8 h')+tx(L,S-12,'Sommeil, en heures','start');
+ let prev=null;
+ days.forEach((d,i)=>{const e=byD[d];if(!e)return;
+  if(e.sleepH!=null){const w=Math.min(20,Math.max(1.5,step-2));s+=`<rect x="${x(i)-w/2}" y="${sy(e.sleepH)}" width="${w}" height="${S+sh-sy(e.sleepH)}" rx="${Math.min(3,w/2)}" fill="var(--sleep${e.sleepH<6?'2':''})"/>`}
+  if(prev!=null){const g=i-prev>1,a=x(prev),b=x(i),q=(a+b)/2,ya=y(byD[days[prev]].mood),yb=y(e.mood);s+=`<path d="M${a},${ya}C${q},${ya} ${q},${yb} ${b},${yb}" fill="none" stroke="var(--ink)" stroke-width="${g?1.2:2}" ${g?'stroke-dasharray="2 4" opacity=".5"':''}/>`}
+  prev=i});
+ days.forEach((d,i)=>{const e=byD[d];if(!e)return;s+=`<circle cx="${x(i)}" cy="${y(e.mood)}" r="${n>45?3:n>20?4.2:6}" fill="${MC[e.mood]}" stroke="var(--card)" stroke-width="1.5"/>`;
+  if(e.rud>=3)s+=`<text x="${x(i)}" y="${T+6}" font-size="15" text-anchor="middle" fill="var(--acc)" font-weight="800">!</text>`});
+ [0,Math.floor(n/2),n-1].forEach((i,k)=>s+=tx(k===0?L:k===2?W-R:x(i),H-4,fmtS(days[i]),k===0?'start':k===2?'end':'middle'));
+ s+=`<line id="cross" y1="${T}" y2="${S+sh}" stroke="var(--ink)" stroke-width="1" opacity="0"/>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+ const pick=i=>{i=Math.max(0,Math.min(n-1,i));svg._i=i;const e=byD[days[i]],c=$('#cross');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('opacity','.45');
+  $('#read').innerHTML=`<b>${fmt(days[i])}</b><br>${e?`Humeur ${e.mood}, ${esc(MOOD[e.mood][0].toLowerCase())}${e.sleepH!=null?`. Sommeil ${r1(e.sleepH)} h`:''}${e.rud?`. Idées noires ${e.rud} sur 7`:''}`:'Journée non remplie'}`};
+ svg.onpointerdown=svg.onpointermove=e=>{if(e.type==='pointermove'&&e.pointerType!=='mouse'&&!e.buttons)return;pick(Math.floor((e.clientX-svg.getBoundingClientRect().left-L)/step))};
+ svg.onfocus=()=>{if(svg._i==null)pick(n-1)};
+ svg.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(!k)return;e.preventDefault();pick((svg._i==null?n-1-Math.max(k,0):svg._i)+k)};
 }
 const ro=new ResizeObserver(drawChart);
 
 function renderTrends(){
  const to=TODAY,from=addD(to,-per+1),es=range(from,to);
- if(!es.length){$('#trendTitle').textContent='Ce qui va, ce qui coince';$('#trendBody').innerHTML=`<div class="empty" style="margin-top:16px">Pas encore de saisie sur cette période. Remplis quelques journées, ou regarde à quoi ça ressemble avec des données d'exemple (bouton en bas de page).</div>`;return}
+ if(!es.length){$('#trendTitle').textContent='Ce qui va, ce qui coince';$('#trendBody').innerHTML=`<div class="empty"><h3>Tes tendances apparaîtront ici</h3><p>Remplis quelques journées pour voir ce qui te fait du bien et ce qui pèse.</p><button type="button" class="primary" id="emptyDemo">Voir un exemple</button></div>`;$('#emptyDemo').onclick=()=>$('#demoOn').click();return}
  const A=analyse(es),m=avg(es.map(e=>e.mood)),eq=es.filter(e=>zone(e.mood)==='eq').length/es.length,sl=avg(es.filter(e=>e.sleepH!=null).map(e=>e.sleepH));
  const md=es.filter(e=>e.med),medOk=md.length?md.filter(e=>e.med==='Pris').length/md.length:null;
  $('#trendTitle').textContent=A.watch.length?`${A.watch.length} point${A.watch.length>1?'s':''} à surveiller, ${A.good.length} chose${A.good.length>1?'s':''} qui ${A.good.length>1?'vont':'va'} bien`:A.good.length?`Plutôt stable : ${A.good.length} point${A.good.length>1?'s':''} positif${A.good.length>1?'s':''}`:'Ce qui va, ce qui coince';
- const li=(arr,cls,tag)=>arr.length?`<ul class="list">${arr.map(([t,d])=>`<li><span class="tag ${cls}">${tag}</span><br><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ul>`:'<p class="msg">Rien de marquant pour l\'instant.</p>';
+ const IC={'f-a':'<path d="M12 4 21 19.500H3z"/><path d="M12 10v4M12 16.800v.1"/>','f-w':'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>','f-ok':'<circle cx="12" cy="12" r="8.500"/><path d="m8.500 12.200 2.500 2.500 4.600-5"/>'};
+ const li=(arr,cls,tag)=>arr.length?`<div class="panel finds ${cls}"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[cls]}</svg>${tag}</h3><ul class="list">${arr.map(([t,d])=>`<li><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('')}</ul></div>`:'';
  const bar=(arr,tot)=>arr.slice(0,6).map(([k,c])=>`<div><span>${esc(k)}</span><span class="b"><i style="width:${Math.round(c/tot*100)}%"></i></span><small>${c} j</small></div>`).join('')||'<p class="msg">Aucun noté.</p>';
  $('#trendBody').innerHTML=`
+ <div class="panel"><p class="read" id="read">Touche la courbe pour lire une journée.</p>
+  <svg id="ch" role="img" tabindex="0" aria-label="Courbe de l'humeur et barres de sommeil. Flèches gauche et droite pour lire chaque jour."></svg>
+  <div class="legend"><span><i style="background:var(--ok);opacity:.35"></i>Zone d'équilibre</span><span><i style="background:var(--sleep2)"></i>Nuit de moins de 6 h</span>${es.some(e=>e.rud>=3)?'<span><b style="color:var(--acc)">!</b> Idées noires notées</span>':''}</div>
+  <details class="plain"><summary>Voir en tableau</summary><div class="tbl"><table><thead><tr><th>Jour</th><th>Humeur</th><th>Sommeil</th><th>Idées noires</th></tr></thead><tbody>${es.slice().reverse().map(e=>`<tr><td>${fmtS(e.date)}</td><td>${e.mood}</td><td>${e.sleepH==null?'':r1(e.sleepH)+' h'}</td><td>${e.rud||0}</td></tr>`).join('')}</tbody></table></div></details></div>
  <div class="kpis"><div><b>${r1(m)}</b><span>humeur moyenne sur 10</span></div><div><b>${Math.round(eq*100)} %</b><span>jours en équilibre</span></div><div><b>${r1(sl)} h</b><span>sommeil moyen</span></div><div><b>${medOk==null?'–':Math.round(medOk*100)+' %'}</b><span>traitement pris</span></div></div>
- <svg id="ch" role="img" aria-label="Courbe de l'humeur et barres de sommeil"></svg>
- <div class="legend"><span><i style="background:var(--ink)"></i>Humeur</span><span><i style="background:var(--band);opacity:.5"></i>Sommeil (foncé sous 6 h)</span><span><i style="background:var(--ok);opacity:.3"></i>Zone d'équilibre</span><span style="color:var(--acc);font-weight:700">! idées noires notées</span></div>
- <div class="grid2" style="margin-top:28px">
-  <div>
-   ${A.watch.length?`<h3>À surveiller</h3>${li(A.watch,'t-a','Signal')}<div style="height:18px"></div>`:''}
-   <h3>À travailler</h3>${li(A.work,'t-w','À travailler')}
-   <div style="height:18px"></div><h3>Ce qui va</h3>${li(A.good,'t-ok','Ça va')}
-  </div>
-  <div>
-   <h3>Déclencheurs les plus fréquents</h3><div class="bars">${bar(count(es,'trig'),es.length)}</div>
-   <h3 style="margin-top:22px">Émotions les plus présentes</h3><div class="bars">${bar(count(es,'emo'),es.length)}</div>
-   <h3 style="margin-top:22px">Ce qui t'a aidé</h3><div class="bars">${bar(count(es,'help'),es.length)}</div>
-   <p class="msg" style="margin-top:18px">${es.length} jour${es.length>1?'s':''} renseigné${es.length>1?'s':''} sur ${per}. Ces repères sont des pistes calculées à partir de ton carnet, pas un avis médical.</p>
-  </div>
- </div>`;
+ ${li(A.watch,'f-a','À surveiller')}${li(A.work,'f-w','À travailler')}${li(A.good,'f-ok','Ce qui va')}
+ <div class="panel"><h3>Déclencheurs fréquents</h3><div class="bars">${bar(count(es,'trig'),es.length)}</div></div>
+ <div class="panel"><h3>Émotions présentes</h3><div class="bars">${bar(count(es,'emo'),es.length)}</div></div>
+ <div class="panel"><h3>Ce qui t'a aidé</h3><div class="bars">${bar(count(es,'help'),es.length)}</div></div>
+ <p class="msg" style="margin:18px 4px 0">${es.length} jour${es.length>1?'s':''} renseigné${es.length>1?'s':''} sur ${per}. Ces repères sont des pistes calculées à partir de ton carnet, pas un avis médical.</p>`;
  const svg=$('#ch');svg._d=chart(es,from,to);ro.disconnect();ro.observe(svg);drawChart();
 }
 
@@ -556,8 +727,11 @@ function summaryText(){
  if(q.length){P('');P('MES QUESTIONS');q.forEach(s=>P('• '+s))}
  return L.join('\n');
 }
-function renderSum(){$('#summary').textContent=summaryText();renderAi()}
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());$('#copyMsg').textContent='Copiée. Tu peux la coller dans un mail, tes notes ou Notion.'}catch(e){$('#copyMsg').textContent='La copie est bloquée ici : sélectionne le texte et copie-le à la main.'}};
+// Même texte que la copie, mis en page pour l'écran
+function docHtml(t){let h='',ul=false;t.split('\n').forEach(l=>{const b=l.startsWith('• ');if(ul&&!b){h+='</ul>';ul=false}if(b){if(!ul){h+='<ul>';ul=true}h+=`<li>${esc(l.slice(2))}</li>`}
+ else if(l.trim())h+=l===l.toUpperCase()?`<h4>${esc(l[0]+l.slice(1).toLowerCase())}</h4>`:`<p>${esc(l)}</p>`});return h+(ul?'</ul>':'')}
+function renderSum(){$('#summary').innerHTML=docHtml(summaryText());renderAi()}
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());$('#copyMsg').textContent='Copiée. Tu peux la coller dans un mail ou tes notes.'}catch(e){$('#copyMsg').textContent='La copie est bloquée ici : sélectionne le texte et copie-le à la main.'}};
 
 // ---------- analyse IA ----------
 // Appel direct du navigateur à l'API Claude, avec la clé de la personne. Aucun serveur Brain Insight entre les deux.
@@ -714,18 +888,17 @@ $('#demoOn').onclick=()=>{dropJob();demoAnalyses={};demo=makeDemo();setSince();$
 $('#demoOff').onclick=()=>{dropJob();demo=null;setSince();$('#demoBar').hidden=true;load(f.date);refresh()};
 
 // ---------- navigation ----------
-function show(v){if(!['jour','tendances','rdv','plan'].includes(v))v='jour';
+const VIEWS=['jour','tendances','rdv','plan','reglages'];let view='jour';
+function show(v){if(!VIEWS.includes(v))v='jour';if(v!==view)scrollTo(0,0);view=v;$('#gear').setAttribute('aria-pressed',v==='reglages');
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
- ['jour','tendances','rdv','plan'].forEach(x=>$('#v-'+x).hidden=x!==v);
+ VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
  if(v==='tendances')renderTrends();if(v==='rdv')renderSum();
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
-function refresh(){const v=document.querySelector('nav [aria-selected=true]').dataset.v;if(v==='tendances')renderTrends();if(v==='rdv')renderSum()}
+function refresh(){if(view==='tendances')renderTrends();if(view==='rdv')renderSum()}
 function openSos(){renderSosMine();try{$('#sos').showModal()}catch(e){$('#sos').setAttribute('open','')}}
-$('#sosBtn').onclick=openSos;$('#sosClose').onclick=()=>$('#sos').close();
-
-$('#today').textContent=fmt(TODAY);
+$('#sosBtn').onclick=openSos;$('#gear').onclick=()=>show('reglages');$('#sosClose').onclick=()=>$('#sos').close();
 
 // ---------- plan de sécurité ----------
 const PLAN=[['signes','Mes signes d\'alerte','Pensées, sensations, situations qui annoncent que ça se dégrade'],
@@ -735,12 +908,12 @@ const PLAN=[['signes','Mes signes d\'alerte','Pensées, sensations, situations q
  ['raisons','Mes raisons de tenir','Personnes, animaux, projets, valeurs'],
  ['contacts','Mes personnes à appeler','Une par ligne : prénom ou rôle, puis le numéro. Exemple : Infirmière CMP 05 00 00 00 00'],
  ['traitement','Mon traitement et infos utiles','Médicaments, doses, allergies, ce qu\'il faut éviter']];
-function renderPlan(){$('#planF').innerHTML=PLAN.map(([k,l,h])=>`<label for="p-${k}">${l}<small>${h}</small></label><textarea id="p-${k}" data-k="${k}"></textarea>`).join('');
+function renderPlan(){$('#planF').innerHTML=PLAN.map(([k,l,h])=>`<div class="q"><label for="p-${k}">${l}<small>${h}</small></label><textarea id="p-${k}" data-k="${k}"></textarea></div>`).join('');
  PLAN.forEach(([k])=>$('#p-'+k).value=plan[k]||'')}
 let planT=null;
 $('#planF').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;plan[k]=e.target.value;clearTimeout(planT);planT=setTimeout(()=>{persistLocal();$('#planMsg').textContent='Enregistré.'},500)});
 function renderSosMine(){const lines=(plan.contacts||'').split('\n').map(s=>s.trim()).filter(Boolean);
- $('#sosMine').innerHTML=lines.length?'<h3 style="margin-top:16px">Mes personnes</h3>'+lines.map(l=>{const m=l.match(/(\+?\d[\d .-]{5,}\d)/);const tel=m?m[1].replace(/[^\d+]/g,''):'';const name=m?l.replace(m[1],'').replace(/[:–-]\s*$/,'').trim():l;
+ $('#sosMine').innerHTML=lines.length?'<h3 style="margin-top:20px">Mes personnes</h3>'+lines.map(l=>{const m=l.match(/(\+?\d[\d .-]{5,}\d)/);const tel=m?m[1].replace(/[^\d+]/g,''):'';const name=m?l.replace(m[1],'').replace(/[:–-]\s*$/,'').trim():l;
   return `<div class="num"><span>${esc(name)}</span>${m?`<a href="tel:${esc(tel)}"><b>${esc(m[1])}</b></a>`:''}</div>`}).join(''):''}
 $('#sosPlan').onclick=()=>{$('#sos').close();if(document.body.classList.contains('locked'))return;show('plan')};
 
@@ -764,12 +937,12 @@ $('#lockForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pin').value.t
  }catch(err){$('#lockErr').textContent='Impossible d\'ouvrir le carnet sur cet appareil.'}
  finally{$('#lockBtn').disabled=false}};
 function afterUnlock(){document.body.classList.remove('locked');$('#pin').value='';$('#pin2').value='';
- $('#questions').value=questions;setSince();renderPlan();t0=Date.now();load(TODAY);show(location.hash.slice(1)||'jour')}
+ $('#questions').value=questions;setSince();renderPlan();load(TODAY);show(location.hash.slice(1)||'jour')}
 function lock(){if(document.body.classList.contains('locked'))return;dropJob();key=null;store={};plan={};questions='';rdv={};ai={};analyses={};demoAnalyses={};demo=null;$('#demoBar').hidden=true;
  $('#summary').textContent='';$('#aiOut').textContent='';$('#aiSafe').innerHTML='';$('#aiPreview').textContent='';$('#aiKey').value='';$('#trendBody').innerHTML='';$('#planF').innerHTML='';$('#note').value='';$('#questions').value='';
  try{$('#sos').close();$('#aiDlg').close()}catch(e){}document.body.classList.add('locked');lockUi()}
 $('#lockNow').onclick=lock;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>120000){lock();if(iso(new Date())!==TODAY)location.reload()}}); // un nouveau jour a commencé : repartir à la bonne date
 let armed=false;
 $('#resetAll').onclick=()=>{if(!armed){armed=true;$('#resetAll').textContent='Touche encore pour effacer définitivement toutes les données de cet appareil';setTimeout(()=>{armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer'},6000);return}
  localStorage.removeItem(VK);creating=true;armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer';lockUi()};

@@ -19,3 +19,7 @@ Brain Insight ne pose pas de diagnostic et ne remplace pas l'avis des soignants.
 ## Installation
 
 Ouvrir le lien de l'app dans le navigateur du téléphone, puis « Installer l'app » (Android) ou Partager > « Sur l'écran d'accueil » (iPhone).
+
+## Polices
+
+Figtree et Bricolage Grotesque, hébergées dans `fonts/` (licence OFL) : ouvrir l'app ne contacte aucun service tiers.
