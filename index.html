@@ -137,7 +137,7 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
  </form>
  <button class="inst" type="button" data-install hidden>Installer l'app sur mon téléphone ou ordinateur</button>
  <button class="sos" type="button" data-sos>Besoin d'aide maintenant</button>
- <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Seule exception : l'analyse IA, si tu l'actives et la demandes. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
+ <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Seule exception : l'Éclairage, si tu le demandes. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
  <small><button type="button" class="linkb" id="resetAll" hidden>Code oublié : tout effacer et recommencer</button></small>
 </div></div>
 <header>
@@ -223,19 +223,19 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
 
 <section id="v-rdv" hidden>
  <h2>Préparer un rendez-vous</h2>
- <p class="lead">Choisis le soignant et la période. La synthèse se construit à partir de ton suivi, tu peux la relire, ajouter tes questions puis la copier ou l'enregistrer. L'analyse IA, si tu la demandes, relit chaque journée de la période.</p>
+ <p class="lead">Choisis le soignant et la période. La synthèse se construit à partir de ton suivi, tu peux la relire, ajouter tes questions puis la copier ou l'enregistrer. L'Éclairage, si tu le demandes, relit chaque journée de la période.</p>
  <div class="row seg" id="who"></div>
  <div class="row"><label for="since" class="msg">Depuis mon dernier rendez-vous, le</label><input type="date" id="since" style="width:auto"></div>
  <p class="msg" id="sinceMsg" style="margin:6px 0 0"></p>
  <div class="q"><div class="qh"><b>Mes questions pour ce rendez-vous</b><span>une par ligne</span></div><textarea id="questions" placeholder="Est-ce que je peux décaler la prise du soir ?&#10;Comment gérer les réveils à 4 h ?"></textarea></div>
  <div class="q">
-  <div class="qh"><b>Analyse IA de la période</b><span id="aiInfo"></span></div>
-  <p class="msg" style="margin:4px 0 0">Elle cherche ce qui a changé, les liens possibles entre sommeil, humeur et déclencheurs, et ce qu'il serait utile d'aborder. Relis-la toujours : une IA peut se tromper.</p>
+  <div class="qh"><b>Éclairage</b><span id="aiInfo"></span></div>
+  <p class="msg" style="margin:4px 0 0">Une lecture de toute la période : ce qui a changé, les liens possibles entre sommeil, humeur et déclencheurs, et ce qu'il serait utile d'aborder. Il est rédigé automatiquement et peut se tromper : relis-le toujours.</p>
   <div id="aiSafe"></div>
-  <div class="row"><button class="primary" type="button" id="aiBtn">Analyser cette période</button><button class="ghost" type="button" id="aiStop" hidden>Arrêter</button><button class="more" type="button" id="aiCfg">Confidentialité</button></div>
+  <div class="row"><button class="primary" type="button" id="aiBtn">Éclairer cette période</button><button class="ghost" type="button" id="aiStop" hidden>Arrêter</button><button class="more" type="button" id="aiCfg">Confidentialité</button></div>
   <p class="msg" id="aiMsg" role="status" style="margin:8px 0"></p>
   <div class="sum" id="aiOut" hidden></div>
-  <div class="row" id="aiActs" hidden><button class="ghost" type="button" id="aiCopy">Copier l'analyse</button><button class="ghost" type="button" id="aiDel">Supprimer l'analyse</button></div>
+  <div class="row" id="aiActs" hidden><button class="ghost" type="button" id="aiCopy">Copier l'Éclairage</button><button class="ghost" type="button" id="aiDel">Supprimer l'Éclairage</button></div>
  </div>
  <div class="q" style="padding-bottom:10px"><div class="qh"><b>Synthèse de mon suivi</b><span>calculée sur ton appareil</span></div></div>
  <div class="sum" id="summary" aria-live="polite"></div>
@@ -252,7 +252,7 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
 
 <footer><div class="wrap">
  <b>Mes données</b>
- <p style="margin:4px 0" id="storeMsg">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes une analyse IA. Fais une sauvegarde de temps en temps.</p>
+ <p style="margin:4px 0" id="storeMsg">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes un Éclairage. Fais une sauvegarde de temps en temps.</p>
  <div class="row">
   <button class="ghost" type="button" id="demoOn">Voir avec des données d'exemple</button>
   <button class="ghost" type="button" data-install hidden>Installer l'app</button>
@@ -272,8 +272,8 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
  <div class="row"><button class="primary" type="button" id="instClose">Compris</button></div>
 </div></dialog>
 <dialog id="aiDlg" aria-labelledby="aiDlgT"><div class="dl">
- <h2 style="font-size:28px" id="aiDlgT">Ton accord pour l'analyse IA</h2>
- <p>Pour cette analyse, et seulement quand tu la demandes, ton suivi quitte ton appareil. Il passe par le relais de Brain Insight, qui ne l'enregistre pas, puis il est lu par <b>Claude</b>, l'IA de la société américaine <b>Anthropic</b>.</p>
+ <h2 style="font-size:28px" id="aiDlgT">Ton accord pour l'Éclairage</h2>
+ <p>Pour l'Éclairage, et seulement quand tu le demandes, ton suivi quitte ton appareil. Il passe par le relais de Brain Insight, qui ne l'enregistre pas, puis il est lu par un service d'intelligence artificielle extérieur : <b>Claude</b>, de la société américaine <b>Anthropic</b>.</p>
  <ul class="steps">
   <li><b>Ce qui part :</b> chaque journée de la période (humeur, sommeil, émotions, déclencheurs, traitement, idées noires, notes) et tes questions. Si tes notes citent des noms, ils partent aussi.</li>
   <li><b>Ce qui ne part pas :</b> ton plan de sécurité, tes contacts, ton code d'accès et les jours hors période.</li>
@@ -283,9 +283,9 @@ body.locked>header,body.locked>main,body.locked>footer,body.locked>.demo{display
  <form id="aiForm" autocomplete="off">
   <div id="aiCodeBox"><label for="aiCode" style="display:block;font-weight:700;margin:16px 0 4px">Mon invitation</label>
   <input id="aiCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Colle ton lien ou ton code">
-  <p class="msg" style="margin:6px 0">L'analyse IA est en test, sur invitation.</p></div>
+  <p class="msg" style="margin:6px 0">L'Éclairage est en test, sur invitation.</p></div>
   <p class="msg" id="aiDlgMsg" role="alert" style="color:var(--acc);font-weight:600"></p>
-  <div class="row"><button class="primary" type="submit">J'accepte et je lance l'analyse</button><button class="ghost" type="button" id="aiClose">Pas maintenant</button><button class="ghost" type="button" id="aiForget" hidden>Retirer mon accord</button></div>
+  <div class="row"><button class="primary" type="submit">J'accepte et je lance l'Éclairage</button><button class="ghost" type="button" id="aiClose">Pas maintenant</button><button class="ghost" type="button" id="aiForget" hidden>Retirer mon accord</button></div>
  </form>
 </div></dialog>
 <dialog id="sos"><div class="dl">
@@ -336,7 +336,7 @@ const MED=['Pris','Oublié en partie','Pas pris'];
 const RUD=['0 · Aucune','1 · Vulnérable, sans idée','2 · Flashs passagers','3 · Plus fréquentes','4 · Ruminations, un plan se dessine','5 · Un scénario se fixe','6 · Tout est fixé','7 · Risque de passage à l\'acte'];
 
 // ---------- stockage ----------
-// Coffre chiffré : AES-GCM 256, clé dérivée du code (PBKDF2-SHA256, 310 000 itérations). Rien ne quitte l'appareil, sauf l'analyse IA demandée par la personne (voir plus bas).
+// Coffre chiffré : AES-GCM 256, clé dérivée du code (PBKDF2-SHA256, 310 000 itérations). Rien ne quitte l'appareil, sauf l'Éclairage demandé par la personne (voir plus bas).
 const VK='brainInsight.vault.v1';
 let store={},plan={},questions='',key=null,salt=null;
 let rdv={},ai={},analyses={}; // date du dernier rendez-vous, réglages IA et dernière analyse, par soignant
@@ -558,7 +558,7 @@ function summaryText(){
 function renderSum(){$('#summary').textContent=summaryText();renderAi()}
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());$('#copyMsg').textContent='Copiée. Tu peux la coller dans un mail, tes notes ou Notion.'}catch(e){$('#copyMsg').textContent='La copie est bloquée ici : sélectionne le texte et copie-le à la main.'}};
 
-// ---------- analyse IA ----------
+// ---------- Éclairage (analyse par IA) ----------
 // Le relais (supabase/functions/analyse) garde la clé de l'IA et la consigne. Il ne reçoit que la période demandée et n'enregistre rien.
 const AI_RELAIS='https://ozbltzovgstccmipszra.supabase.co/functions/v1/analyse?forceFunctionRegion=eu-west-3';
 let job=null,demoAnalyses={};
@@ -584,11 +584,11 @@ const sinceDate=()=>$('#since').value||addD(TODAY,-27);
 
 function renderAi(){
  const a=saved()[who],mine=job&&job.who===who,txt=mine?job.text:a&&a.text;
- $('#aiInfo').textContent=!mine&&a?`faite le ${fmtS(a.at)}, du ${fmtS(a.from)} au ${fmtS(a.to)}`:'';
+ $('#aiInfo').textContent=!mine&&a?`fait le ${fmtS(a.at)}, du ${fmtS(a.from)} au ${fmtS(a.to)}`:'';
  $('#aiOut').hidden=!txt;$('#aiOut').textContent=txt||'';
  $('#aiActs').hidden=!!mine||!a;
  $('#aiBtn').disabled=!!job;$('#aiStop').hidden=!job;
- $('#aiBtn').textContent=job?'Analyse en cours…':a?'Refaire l\'analyse':'Analyser cette période';
+ $('#aiBtn').textContent=job?'Éclairage en cours…':a?'Refaire l\'Éclairage':'Éclairer cette période';
  // Repère de sécurité calculé ici, sans dépendre de l'IA
  const m=Math.max(0,...range(sinceDate(),TODAY).map(e=>e.rud||0));
  $('#aiSafe').innerHTML=m>=3?`<div class="alert${m>=5?'':' soft'}"><p><b>Tu as noté des idées noires jusqu'à ${m} sur 7 sur cette période.</b></p><p>Si elles sont là en ce moment, n'attends pas le rendez-vous : le <b>3114</b> répond jour et nuit, et le <b>15</b> en cas de danger.</p><div class="row"><button type="button" class="ghost" data-sos>Voir les numéros et mon plan</button></div></div>`:'';
@@ -605,13 +605,13 @@ async function aiCall(from,signal,onText){
  if(!fin)throw new Error('coupure');
  return fin;
 }
-const AI_ERR={refus:'L\'IA a refusé de traiter cette demande. Ta synthèse ci-dessous reste utilisable.',
- long:'L\'IA n\'a pas pu terminer son analyse. Réessaie, ou choisis une période plus courte.',
+const AI_ERR={refus:'Cette période n\'a pas pu être lue par le service d\'Éclairage. Ta synthèse ci-dessous reste utilisable.',
+ long:'L\'Éclairage n\'a pas pu être terminé. Réessaie, ou choisis une période plus courte.',
  code:'Cette invitation n\'est pas reconnue ou n\'est plus active. Demande un nouveau lien à la personne qui t\'a invité·e.',
- quota:'Tu as utilisé toutes les analyses de ton invitation. Ta synthèse ci-dessous reste disponible.',
- complet:'Toutes les analyses prévues ce mois-ci pour le test ont été utilisées. Ta synthèse ci-dessous reste disponible.',
- charge:'L\'IA est très demandée en ce moment. Réessaie dans quelques minutes, cet essai n\'est pas décompté.',
- service:'L\'analyse est indisponible pour le moment. Ta synthèse ci-dessous reste utilisable.'};
+ quota:'Tu as utilisé tous les Éclairages de ton invitation. Ta synthèse ci-dessous reste disponible.',
+ complet:'Tous les Éclairages prévus ce mois-ci pour le test ont été utilisés. Ta synthèse ci-dessous reste disponible.',
+ charge:'Le service est très demandé en ce moment. Réessaie dans quelques minutes, cet essai n\'est pas décompté.',
+ service:'L\'Éclairage est indisponible pour le moment. Ta synthèse ci-dessous reste utilisable.'};
 const aiError=e=>AI_ERR[e.message]||'Connexion impossible ou interrompue. Vérifie ton réseau puis réessaie.';
 async function runAi(){
  if(job)return;
@@ -619,7 +619,7 @@ async function runAi(){
  const from=sinceDate();
  if(!range(from,TODAY).length){aiSay('Pas encore de journée remplie sur cette période.');return}
  const j=job={who,text:'',ctl:new AbortController()},target=saved();
- aiSay('L\'IA relit tes journées, cela peut prendre une minute. Garde l\'app ouverte.');renderAi();
+ aiSay('Lecture de tes journées en cours, cela peut prendre une minute. Garde l\'app ouverte.');renderAi();
  let msg='';
  try{
   const stop=await aiCall(from,j.ctl.signal,t=>{if(job!==j)return;j.text+=t;if(j.who===who){$('#aiOut').hidden=false;$('#aiOut').textContent=j.text}});
@@ -628,8 +628,8 @@ async function runAi(){
   const text=j.text.replace(/\*\*|^#+ /gm,'').trim();if(!text)throw new Error('long');
   if(job!==j)return;
   target[j.who]={text,from,to:TODAY,at:TODAY};if(target===analyses)persistLocal();
-  msg='Analyse terminée. Relis-la avant de la partager.';
- }catch(e){msg=e.name==='AbortError'?'Analyse arrêtée.':aiError(e);if(e.message==='code'){ai={};persistLocal()}}
+  msg='Éclairage terminé. Relis-le avant de le partager.';
+ }catch(e){msg=e.name==='AbortError'?'Éclairage arrêté.':aiError(e);if(e.message==='code'){ai={};persistLocal()}}
  if(job!==j)return; // verrouillage ou changement de données entre-temps
  job=null;aiSay(msg);renderAi();
 }
@@ -639,14 +639,14 @@ function openAi(){$('#aiCode').value='';$('#aiCodeBox').hidden=!!ai.code;$('#aiF
 const readInvite=t=>{const m=String(t).toUpperCase().match(/BI(-[A-Z2-9]{5}){3}(?![A-Z0-9-])/);return m?m[0]:''};
 let invite='';
 function takeInvite(){if(!/^#invite=/i.test(location.hash))return;invite=readInvite(location.hash);history.replaceState(null,'',location.pathname+location.search);if(key)useInvite()}
-function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite='';persistLocal();renderAi();aiSay('Invitation enregistrée : l\'analyse IA est à ta disposition.')}
+function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite='';persistLocal();renderAi();aiSay('Invitation enregistrée : l\'Éclairage est à ta disposition.')}
 $('#aiBtn').onclick=runAi;$('#aiCfg').onclick=openAi;$('#aiStop').onclick=()=>job&&job.ctl.abort();$('#aiClose').onclick=()=>$('#aiDlg').close();
 $('#aiForm').onsubmit=e=>{e.preventDefault();const c=ai.code||readInvite($('#aiCode').value);
  if(!c){$('#aiDlgMsg').textContent='Colle ton lien d\'invitation, ou le code qui commence par « BI- ».';return}
  ai={code:c,accord:true};persistLocal();$('#aiDlg').close();runAi()};
 $('#aiForget').onclick=()=>{dropJob();ai={code:ai.code};persistLocal();$('#aiDlg').close();renderAi();aiSay('Accord retiré. Plus rien ne sera envoyé, sauf si tu le redonnes.')};
-$('#aiCopy').onclick=async()=>{const a=saved()[who];if(!a)return;try{await navigator.clipboard.writeText(`Analyse par IA de mon suivi, du ${fmt(a.from)} au ${fmt(a.to)}. Pistes à discuter, pas un avis médical.\n\n${a.text}`);aiSay('Analyse copiée.')}catch(e){aiSay('La copie est bloquée ici : sélectionne le texte et copie-le à la main.')}};
-$('#aiDel').onclick=()=>{delete saved()[who];if(!demo)persistLocal();aiSay('Analyse supprimée.');renderAi()};
+$('#aiCopy').onclick=async()=>{const a=saved()[who];if(!a)return;try{await navigator.clipboard.writeText(`Éclairage de mon suivi, rédigé automatiquement par une IA, du ${fmt(a.from)} au ${fmt(a.to)}. Pistes à discuter, pas un avis médical.\n\n${a.text}`);aiSay('Éclairage copié.')}catch(e){aiSay('La copie est bloquée ici : sélectionne le texte et copie-le à la main.')}};
+$('#aiDel').onclick=()=>{delete saved()[who];if(!demo)persistLocal();aiSay('Éclairage supprimé.');renderAi()};
 
 // ---------- export / import ----------
 async function save(name,text,type){try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){}
