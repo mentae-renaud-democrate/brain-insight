@@ -299,7 +299,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  </form>
  <button class="sos" type="button" data-sos>Besoin d'aide maintenant</button>
  <button class="inst" type="button" data-install hidden>Installer l'app sur cet appareil</button>
- <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Seule exception : l'éclairage, si tu l'actives et le demandes. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
+ <small id="lockHelp">Tes données restent sur cet appareil, chiffrées avec ton code. Personne d'autre ne peut les lire, pas même l'équipe de l'app. Seule exception : l'Éclairage, si tu le demandes. Si tu oublies ton code, elles ne peuvent pas être récupérées : pense à faire des sauvegardes.</small>
  <small><button type="button" class="linkb" id="resetAll" hidden>Code oublié : tout effacer et recommencer</button></small>
 </div></div>
 <header>
@@ -343,13 +343,13 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <p class="msg" id="sinceMsg" style="margin:8px 0 0"></p></div>
  <div class="q"><div class="qh"><b>Mes questions pour ce rendez-vous</b><span>une par ligne</span></div><textarea id="questions" placeholder="Est-ce que je peux décaler la prise du soir ?&#10;Comment gérer les réveils à 4 h ?"></textarea></div>
  <div class="q">
-  <div class="qh"><b>Mon éclairage</b><span id="aiInfo"></span></div>
-  <p class="msg" style="margin:4px 0 0">Une relecture de chaque journée de la période : ce qui a changé, les liens possibles, les questions à poser. Il est rédigé automatiquement et peut se tromper, relis-le toujours.</p>
+  <div class="qh"><b>Éclairage</b><span id="aiInfo"></span></div>
+  <p class="msg" style="margin:4px 0 0">Une lecture de toute la période : ce qui a changé, les liens possibles entre sommeil, humeur et déclencheurs, et ce qu'il serait utile d'aborder. Il est rédigé automatiquement et peut se tromper : relis-le toujours.</p>
   <div id="aiSafe"></div>
-  <div class="row"><button class="primary" type="button" id="aiBtn">Obtenir mon éclairage</button><button class="ghost" type="button" id="aiStop" hidden>Arrêter</button><button class="more" type="button" id="aiCfg">Confidentialité</button></div>
+  <div class="row"><button class="primary" type="button" id="aiBtn">Éclairer cette période</button><button class="ghost" type="button" id="aiStop" hidden>Arrêter</button><button class="more" type="button" id="aiCfg">Confidentialité</button></div>
   <p class="msg" id="aiMsg" role="status" style="margin:8px 0"></p>
   <div class="sum" id="aiOut" hidden></div>
-  <div class="row" id="aiActs" hidden><button class="ghost" type="button" id="aiCopy">Copier l'éclairage</button><button class="ghost" type="button" id="aiDel">Supprimer l'éclairage</button></div>
+  <div class="row" id="aiActs" hidden><button class="ghost" type="button" id="aiCopy">Copier l'Éclairage</button><button class="ghost" type="button" id="aiDel">Supprimer l'Éclairage</button></div>
  </div>
  <h3 class="opt">Synthèse de mon suivi</h3><p class="msg">Prête à montrer, à imprimer ou à enregistrer en PDF.</p>
  <div class="sum doc" id="summary"></div>
@@ -365,7 +365,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
 
 <section id="v-reglages" hidden>
  <h2>Réglages</h2>
- <p class="lead" id="storeMsg" role="status">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes un éclairage. Fais une sauvegarde de temps en temps.</p>
+ <p class="lead" id="storeMsg" role="status">Tes saisies restent sur cet appareil, chiffrées avec ton code, sauf si tu demandes un Éclairage. Fais une sauvegarde de temps en temps.</p>
  <h3>Mes données</h3>
  <div class="set">
   <button type="button" id="jsonBtn">Faire une sauvegarde<small>Un fichier complet, non chiffré : range-le en lieu sûr</small></button>
@@ -415,8 +415,8 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <div class="row"><button class="primary" type="button" id="instClose">Compris</button></div>
 </div></dialog>
 <dialog id="aiDlg" aria-labelledby="aiDlgT"><div class="dl">
- <h2 id="aiDlgT">Ton accord pour l'éclairage</h2>
- <p>Pour cet éclairage, et seulement quand tu le demandes, ton suivi quitte ton appareil. Il passe par le relais de Brain Insight, qui ne l'enregistre pas, puis il est lu par <b>Claude</b>, l'intelligence artificielle de la société américaine <b>Anthropic</b>.</p>
+ <h2 id="aiDlgT">Ton accord pour l'Éclairage</h2>
+ <p>Pour l'Éclairage, et seulement quand tu le demandes, ton suivi quitte ton appareil. Il passe par le relais de Brain Insight, qui ne l'enregistre pas, puis il est lu par un service d'intelligence artificielle extérieur : <b>Claude</b>, de la société américaine <b>Anthropic</b>.</p>
  <ul class="steps">
   <li><b>Ce qui part :</b> chaque journée de la période (humeur, sommeil, émotions, déclencheurs, traitement, idées noires, notes) et tes questions. Si tes notes citent des noms, ils partent aussi.</li>
   <li><b>Ce qui ne part pas :</b> ton plan de sécurité, tes contacts, ton code d'accès et les jours hors période.</li>
@@ -426,9 +426,9 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <form id="aiForm" autocomplete="off">
   <div id="aiCodeBox"><label for="aiCode" style="display:block;font-weight:700;margin:16px 0 4px">Mon invitation</label>
   <input id="aiCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Colle ton lien ou ton code">
-  <p class="msg" style="margin:6px 0">L'éclairage est en test, sur invitation.</p></div>
+  <p class="msg" style="margin:6px 0">L'Éclairage est en test, sur invitation.</p></div>
   <p class="msg" id="aiDlgMsg" role="alert" style="color:var(--acc);font-weight:600"></p>
-  <div class="row"><button class="primary" type="submit">J'accepte et je lance l'éclairage</button><button class="ghost" type="button" id="aiClose">Pas maintenant</button><button class="ghost" type="button" id="aiForget" hidden>Retirer mon accord</button></div>
+  <div class="row"><button class="primary" type="submit">J'accepte et je lance l'Éclairage</button><button class="ghost" type="button" id="aiClose">Pas maintenant</button><button class="ghost" type="button" id="aiForget" hidden>Retirer mon accord</button></div>
  </form>
 </div></dialog>
 <dialog id="sos"><div class="dl">
@@ -480,7 +480,7 @@ const MED=['Pris','Oublié en partie','Pas pris'];
 const RUD=['0 · Aucune','1 · Vulnérable, sans idée','2 · Flashs passagers','3 · Plus fréquentes','4 · Ruminations, un plan se dessine','5 · Un scénario se fixe','6 · Tout est fixé','7 · Risque de passage à l\'acte'];
 
 // ---------- stockage ----------
-// Coffre chiffré : AES-GCM 256, clé dérivée du code (PBKDF2-SHA256, 310 000 itérations). Rien ne quitte l'appareil, sauf l'éclairage demandé par la personne (voir plus bas).
+// Coffre chiffré : AES-GCM 256, clé dérivée du code (PBKDF2-SHA256, 310 000 itérations). Rien ne quitte l'appareil, sauf l'Éclairage demandé par la personne (voir plus bas).
 const VK='brainInsight.vault.v1';
 let store={},plan={},questions='',key=null,salt=null;
 let rdv={},ai={},analyses={}; // date du dernier rendez-vous, réglages IA et dernière analyse, par soignant
@@ -827,7 +827,7 @@ if(navigator.share)$('#shareBtn').hidden=false;
 $('#shareBtn').onclick=()=>navigator.share({title:'Synthèse de mon suivi',text:summaryText()}).catch(()=>{});
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());$('#copyMsg').textContent='Copiée. Tu peux la coller dans un mail ou tes notes.'}catch(e){$('#copyMsg').textContent='La copie est bloquée ici : sélectionne le texte et copie-le à la main.'}};
 
-// ---------- éclairage (analyse par IA) ----------
+// ---------- Éclairage (analyse par IA) ----------
 // Le relais (supabase/functions/analyse) garde la clé de l'IA et la consigne. Il ne reçoit que la période demandée et n'enregistre rien.
 const AI_RELAIS='https://ozbltzovgstccmipszra.supabase.co/functions/v1/analyse?forceFunctionRegion=eu-west-3';
 let job=null,demoAnalyses={};
@@ -857,7 +857,7 @@ function renderAi(){
  $('#aiOut').hidden=!txt;$('#aiOut').classList.toggle('doc',!mine);if(mine||!txt)$('#aiOut').textContent=txt||'';else $('#aiOut').innerHTML=docHtml(txt);
  $('#aiActs').hidden=!!mine||!a;
  $('#aiBtn').disabled=!!job;$('#aiStop').hidden=!job;
- $('#aiBtn').textContent=job?'Relecture en cours…':a?'Refaire mon éclairage':'Obtenir mon éclairage';
+ $('#aiBtn').textContent=job?'Éclairage en cours…':a?'Refaire l\'Éclairage':'Éclairer cette période';
  // Repère de sécurité calculé ici, sans dépendre de l'IA
  const m=Math.max(0,...range(sinceDate(),TODAY).map(e=>e.rud||0));
  $('#aiSafe').innerHTML=m>=3?`<div class="alert${m>=5?'':' soft'}"><p><b>Tu as noté des idées noires jusqu'à ${m} sur 7 sur cette période.</b></p><p>Si elles sont là en ce moment, n'attends pas le rendez-vous : le <b>3114</b> répond jour et nuit, et le <b>15</b> en cas de danger.</p><div class="row"><button type="button" class="ghost" data-sos>Voir les numéros et mon plan</button></div></div>`:'';
@@ -874,13 +874,13 @@ async function aiCall(from,signal,onText){
  if(!fin)throw new Error('coupure');
  return fin;
 }
-const AI_ERR={refus:'Cet éclairage n\'a pas pu être rédigé. Ta synthèse ci-dessous reste utilisable.',
- long:'L\'éclairage n\'a pas pu être terminé. Réessaie, ou choisis une période plus courte.',
+const AI_ERR={refus:'Cette période n\'a pas pu être lue par le service d\'Éclairage. Ta synthèse ci-dessous reste utilisable.',
+ long:'L\'Éclairage n\'a pas pu être terminé. Réessaie, ou choisis une période plus courte.',
  code:'Cette invitation n\'est pas reconnue ou n\'est plus active. Demande un nouveau lien à la personne qui t\'a invité·e.',
- quota:'Tu as utilisé tous les éclairages de ton invitation. Ta synthèse ci-dessous reste disponible.',
- complet:'Tous les éclairages prévus ce mois-ci pour le test ont été utilisés. Ta synthèse ci-dessous reste disponible.',
+ quota:'Tu as utilisé tous les Éclairages de ton invitation. Ta synthèse ci-dessous reste disponible.',
+ complet:'Tous les Éclairages prévus ce mois-ci pour le test ont été utilisés. Ta synthèse ci-dessous reste disponible.',
  charge:'Le service est très demandé en ce moment. Réessaie dans quelques minutes, cet essai n\'est pas décompté.',
- service:'L\'éclairage est indisponible pour le moment. Ta synthèse ci-dessous reste utilisable.'};
+ service:'L\'Éclairage est indisponible pour le moment. Ta synthèse ci-dessous reste utilisable.'};
 const aiError=e=>AI_ERR[e.message]||'Connexion impossible ou interrompue. Vérifie ton réseau puis réessaie.';
 async function runAi(){
  if(job)return;
@@ -888,7 +888,7 @@ async function runAi(){
  const from=sinceDate();
  if(!range(from,TODAY).length){aiSay('Pas encore de journée remplie sur cette période.');return}
  const j=job={who,text:'',ctl:new AbortController()},target=saved();
- aiSay('Tes journées sont en cours de relecture, cela peut prendre une minute. Garde l\'app ouverte.');renderAi();
+ aiSay('Lecture de tes journées en cours, cela peut prendre une minute. Garde l\'app ouverte.');renderAi();
  let msg='';
  try{
   const stop=await aiCall(from,j.ctl.signal,t=>{if(job!==j)return;j.text+=t;if(j.who===who){$('#aiOut').hidden=false;$('#aiOut').textContent=j.text}});
@@ -897,7 +897,7 @@ async function runAi(){
   const text=j.text.replace(/\*\*|^#+ /gm,'').trim();if(!text)throw new Error('long');
   if(job!==j)return;
   target[j.who]={text,from,to:TODAY,at:TODAY};if(target===analyses)persistLocal();
-  msg='Ton éclairage est prêt. Relis-le avant de le partager.';
+  msg='Éclairage terminé. Relis-le avant de le partager.';
  }catch(e){msg=e.name==='AbortError'?'Éclairage arrêté.':aiError(e);if(e.message==='code'){ai={};persistLocal()}}
  if(job!==j)return; // verrouillage ou changement de données entre-temps
  job=null;aiSay(msg);renderAi();
@@ -908,13 +908,13 @@ function openAi(){$('#aiCode').value='';$('#aiCodeBox').hidden=!!ai.code;$('#aiF
 const readInvite=t=>{const m=String(t).toUpperCase().match(/BI(-[A-Z2-9]{5}){3}(?![A-Z0-9-])/);return m?m[0]:''};
 let invite='';
 function takeInvite(){if(!/^#invite=/i.test(location.hash))return;invite=readInvite(location.hash);history.replaceState(null,'',location.pathname+location.search);if(key)useInvite()}
-function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite='';persistLocal();renderAi();aiSay('Invitation enregistrée : l\'éclairage est à ta disposition.')}
+function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite='';persistLocal();renderAi();aiSay('Invitation enregistrée : l\'Éclairage est à ta disposition.')}
 $('#aiBtn').onclick=runAi;$('#aiCfg').onclick=openAi;$('#aiStop').onclick=()=>job&&job.ctl.abort();$('#aiClose').onclick=()=>$('#aiDlg').close();
 $('#aiForm').onsubmit=e=>{e.preventDefault();const c=ai.code||readInvite($('#aiCode').value);
  if(!c){$('#aiDlgMsg').textContent='Colle ton lien d\'invitation, ou le code qui commence par « BI- ».';return}
  ai={code:c,accord:true};persistLocal();$('#aiDlg').close();runAi()};
 $('#aiForget').onclick=()=>{dropJob();ai={code:ai.code};persistLocal();$('#aiDlg').close();renderAi();aiSay('Accord retiré. Plus rien ne sera envoyé, sauf si tu le redonnes.')};
-$('#aiCopy').onclick=async()=>{const a=saved()[who];if(!a)return;try{await navigator.clipboard.writeText(`Éclairage rédigé automatiquement par une intelligence artificielle (Claude) à partir de mon suivi, du ${fmt(a.from)} au ${fmt(a.to)}. Pistes à discuter, pas un avis médical.\n\n${a.text}`);aiSay('Éclairage copié.')}catch(e){aiSay('La copie est bloquée ici : sélectionne le texte et copie-le à la main.')}};
+$('#aiCopy').onclick=async()=>{const a=saved()[who];if(!a)return;try{await navigator.clipboard.writeText(`Éclairage de mon suivi, rédigé automatiquement par une IA, du ${fmt(a.from)} au ${fmt(a.to)}. Pistes à discuter, pas un avis médical.\n\n${a.text}`);aiSay('Éclairage copié.')}catch(e){aiSay('La copie est bloquée ici : sélectionne le texte et copie-le à la main.')}};
 $('#aiDel').onclick=()=>{delete saved()[who];if(!demo)persistLocal();aiSay('Éclairage supprimé.');renderAi()};
 
 // ---------- export / import ----------
