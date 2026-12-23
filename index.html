@@ -793,8 +793,7 @@ function renderTrends(){
   <div class="legend"><span><i style="background:var(--ok);opacity:.35"></i>Zone d'équilibre</span><span><i style="background:var(--sleep2)"></i>Nuit de moins de 6 h</span>${es.some(e=>e.rud>=3)?'<span><b style="color:var(--acc)">!</b> Idées noires notées</span>':''}</div>
   <details class="plain"><summary>Voir en tableau</summary><div class="tbl"><table><thead><tr><th>Jour</th><th>Humeur</th><th>Sommeil</th><th>Idées noires</th></tr></thead><tbody>${es.slice().reverse().map(e=>`<tr><td>${fmtS(e.date)}</td><td>${e.mood}</td><td>${e.sleepH==null?'':r1(e.sleepH)+' h'}</td><td>${e.rud==null?'':e.rud}</td></tr>`).join('')}</tbody></table></div></details></div>
  <div class="kpis"><div><b>${r1(m)}</b><span>humeur moyenne sur 10</span>${old(a=>r1(avg(a.map(e=>e.mood))))}</div><div><b>${Math.round(eq*100)} %</b><span>jours en équilibre</span>${old(a=>Math.round(a.filter(e=>zone(e.mood)==='eq').length/a.length*100)+' %')}</div><div><b>${sl==null?'–':r1(sl)+' h'}</b><span>sommeil moyen</span>${sl==null?'':old(a=>{const x=avg(a.map(e=>e.sleepH));return x==null?null:r1(x)+' h'})}</div><div><b>${medOk==null?'–':Math.round(medOk*100)+' %'}</b><span>traitement pris</span>${medOk==null?'':old(a=>{const m=a.filter(e=>e.med);return m.length?Math.round(m.filter(e=>e.med==='Pris').length/m.length*100)+' %':null})}</div></div>
- ${li(A.watch,'f-a','À surveiller')}${li(A.work,'f-w','À travailler')}${li(A.good,'f-ok','Ce qui va')}
- ${liensHtml()}
+ ${li(A.watch,'f-a','À surveiller')}${liensHtml()}${li(A.work,'f-w','À travailler')}${li(A.good,'f-ok','Ce qui va')}
  <div class="panel"><h3>Déclencheurs fréquents</h3><div class="bars">${bar(count(es,'trig'),es.length)}</div></div>
  <div class="panel"><h3>Émotions présentes</h3><div class="bars">${bar(count(es,'emo'),es.length)}</div></div>
  <div class="panel"><h3>Ce qui t'a aidé</h3><div class="bars">${bar(count(es,'help'),es.length)}</div></div>
