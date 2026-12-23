@@ -4,6 +4,7 @@ Carnet de suivi de l'humeur pour les personnes vivant avec un trouble bipolaire.
 
 - Saisie quotidienne, une question à la fois, enregistrée au fur et à mesure : humeur (0–10), sommeil, énergie, anxiété, émotions, déclencheurs, ce qui aide, traitement, idées noires.
 - Repères personnels : sommeil, humeur et traitement comparés aux habitudes de la personne, calculés sur l'appareil.
+- Déclencheurs : ce qui va souvent avec une nuit suivante plus courte ou une humeur différente, sur 90 jours. Seuls les écarts nets sont montrés, sans parler de cause.
 - Tendances : ce qui va, ce qui est à travailler, signaux à surveiller.
 - Document avec la courbe et synthèse, à imprimer, enregistrer en PDF ou partager avant un rendez-vous (psychiatre, psychologue, infirmière).
 - Éclairage facultatif (analyse par IA) de la période depuis le dernier rendez-vous (voir Confidentialité).
