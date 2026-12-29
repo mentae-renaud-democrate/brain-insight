@@ -31,7 +31,7 @@ async function hacher(s: string) {
 
 // Le secret est saisi à la main dans Supabase : on tolère un espace en trop ou un nom mal orthographié.
 function cleApi() {
-  const forme = (v?: string) => v?.trim().startsWith("sk-ant-api") ? v.trim() : undefined;
+  const forme = (v?: string) => v && /^sk-ant-(?!admin|oat)/.test(v.trim()) ? v.trim() : undefined;
   return forme(Deno.env.get("ANTHROPIC_API_KEY")) ?? Object.values(Deno.env.toObject()).map(forme).find(Boolean);
 }
 
@@ -40,7 +40,7 @@ function etatSecrets() {
   return Object.entries(Deno.env.toObject()).filter(([n]) => !/^(SUPABASE|SB|DENO)_/.test(n)).map(([n, v]) => {
     const nom = /^[A-Z][A-Z_]{2,40}$/i.test(n.trim()) ? n.trim() : "(nom inattendu)";
     const t = v.trim();
-    const forme = !t ? "vide" : t.startsWith("sk-ant-") ? "clé Claude d'un autre type" : t.includes("sk-ant-") ? "clé entourée de texte" : "autre";
+    const forme = !t ? "vide" : t.startsWith("sk-ant-") ? `clé Claude de type ${t.match(/^sk-ant-(admin|oat)/)?.[1]}` : t.includes("sk-ant-") ? "clé entourée de texte" : "autre";
     return `${nom}: ${forme}`;
   }).join(", ") || "aucun secret";
 }
