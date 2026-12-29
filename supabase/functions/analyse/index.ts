@@ -29,6 +29,12 @@ async function hacher(s: string) {
   return [...new Uint8Array(h)].map((o) => o.toString(16).padStart(2, "0")).join("");
 }
 
+// Le secret est saisi à la main dans Supabase : on tolère un espace en trop ou un nom mal orthographié.
+function cleApi() {
+  const forme = (v?: string) => v?.trim().startsWith("sk-ant-api") ? v.trim() : undefined;
+  return forme(Deno.env.get("ANTHROPIC_API_KEY")) ?? Object.values(Deno.env.toObject()).map(forme).find(Boolean);
+}
+
 function codeErreur(e: unknown) {
   if (e instanceof Anthropic.RateLimitError) return "charge";
   if (e instanceof Anthropic.APIConnectionError) return "charge";
@@ -47,8 +53,11 @@ Deno.serve(async (req) => {
       return refus(400, "requete");
     }
     if (donnees.length > TAILLE_MAX) return refus(413, "long");
-    const cle = Deno.env.get("ANTHROPIC_API_KEY");
-    if (!cle) return refus(503, "service");
+    const cle = cleApi();
+    if (!cle) {
+      console.error("cle absente");
+      return refus(503, "service");
+    }
 
     const hash = await hacher(code);
     const { data: etat, error } = await base.rpc("reserver_analyse", { p_hash: hash, p_plafond_mois: PLAFOND_MOIS });

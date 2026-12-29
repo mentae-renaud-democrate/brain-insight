@@ -430,7 +430,8 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <form id="aiForm" autocomplete="off">
   <div id="aiCodeBox"><label for="aiCode" style="display:block;font-weight:700;margin:16px 0 4px">Mon invitation</label>
   <input id="aiCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Colle ton lien ou ton code">
-  <p class="msg" style="margin:6px 0">L'Éclairage est en test, sur invitation.</p></div>
+  <p class="msg" style="margin:6px 0">L'Éclairage est en test, sur invitation.</p>
+  <p class="msg" id="aiAsk" style="margin:6px 0" hidden>Pas de code, ou code perdu ? <a id="aiAskLink">Demander mon code par email</a>. Si rien ne s'ouvre, écris à <b id="aiAskAddr" style="user-select:all;overflow-wrap:anywhere"></b>. N'y mets rien sur ta santé.</p></div>
   <p class="msg" id="aiDlgMsg" role="alert" style="color:var(--acc);font-weight:600"></p>
   <div class="row"><button class="primary" type="submit">J'accepte et je lance l'Éclairage</button><button class="ghost" type="button" id="aiClose">Pas maintenant</button><button class="ghost" type="button" id="aiForget" hidden>Retirer mon accord</button></div>
  </form>
@@ -944,6 +945,10 @@ function dropJob(){if(job){const j=job;job=null;j.ctl.abort()}aiSay('')}
 function openAi(){$('#aiCode').value='';$('#aiCodeBox').hidden=!!ai.code;$('#aiForget').hidden=!accordOk();$('#aiForm [type=submit]').hidden=accordOk();$('#aiClose').textContent=accordOk()?'Fermer':'Pas maintenant';$('#aiDlgMsg').textContent='';
  $('#aiPreview').textContent=aiData(sinceDate());try{$('#aiDlg').showModal()}catch(e){$('#aiDlg').setAttribute('open','')}}
 const readInvite=t=>{const m=String(t).toUpperCase().match(/BI(-[A-Z2-9]{5}){3}(?![A-Z0-9-])/);return m?m[0]:''};
+// Adresse publique qui reçoit les demandes de code. Vide : le lien n'est pas affiché.
+const CONTACT='';
+if(CONTACT){$('#aiAsk').hidden=false;$('#aiAskAddr').textContent=CONTACT;
+ $('#aiAskLink').href=`mailto:${CONTACT}?subject=${encodeURIComponent('Mon code pour l\'Éclairage de Brain Insight')}&body=${encodeURIComponent('Bonjour,\r\n\r\nJe voudrais recevoir un code d\'invitation pour l\'Éclairage de Brain Insight.\r\n\r\nMerci !')}`}
 let invite='';
 function takeInvite(){if(!/^#invite=/i.test(location.hash))return;invite=readInvite(location.hash);history.replaceState(null,'',location.pathname+location.search);if(key)useInvite()}
 function useInvite(){if(!invite)return;ai={code:invite,accord:ai.accord};invite='';persistLocal();renderAi();aiSay('Invitation enregistrée : l\'Éclairage est à ta disposition.')}
