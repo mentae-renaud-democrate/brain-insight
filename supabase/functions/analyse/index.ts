@@ -35,6 +35,16 @@ function cleApi() {
   return forme(Deno.env.get("ANTHROPIC_API_KEY")) ?? Object.values(Deno.env.toObject()).map(forme).find(Boolean);
 }
 
+// Aide au dépannage : noms des secrets et forme générale, jamais une valeur ni un nom qui ressemble à une clé.
+function etatSecrets() {
+  return Object.entries(Deno.env.toObject()).filter(([n]) => !/^(SUPABASE|SB|DENO)_/.test(n)).map(([n, v]) => {
+    const nom = /^[A-Z][A-Z_]{2,40}$/i.test(n.trim()) ? n.trim() : "(nom inattendu)";
+    const t = v.trim();
+    const forme = !t ? "vide" : t.startsWith("sk-ant-") ? "clé Claude d'un autre type" : t.includes("sk-ant-") ? "clé entourée de texte" : "autre";
+    return `${nom}: ${forme}`;
+  }).join(", ") || "aucun secret";
+}
+
 function codeErreur(e: unknown) {
   if (e instanceof Anthropic.RateLimitError) return "charge";
   if (e instanceof Anthropic.APIConnectionError) return "charge";
@@ -55,7 +65,7 @@ Deno.serve(async (req) => {
     if (donnees.length > TAILLE_MAX) return refus(413, "long");
     const cle = cleApi();
     if (!cle) {
-      console.error("cle absente");
+      console.error("cle absente", etatSecrets());
       return refus(503, "service");
     }
 
