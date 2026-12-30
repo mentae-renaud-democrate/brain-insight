@@ -282,6 +282,8 @@ dialog::backdrop{background:rgba(4,22,28,.62)}
 .lock .linkb{background:none;border:0;color:#fff;text-decoration:underline;padding:0;min-height:44px;font-size:14px;text-align:left}
 .lock .err{color:#ffc2b0;font-weight:600;margin:0 0 12px;font-size:15px}
 .lock .err:empty{display:none}
+.lock .first{margin:18px 0 6px;padding:18px;border-radius:18px;background:var(--card);color:var(--ink)}
+.lock .first[hidden]{display:none}.lock .first h2{margin:0 0 6px;font-size:20px}.lock .first p{margin:6px 0;color:inherit}.lock .first #firstCode{user-select:all;-webkit-user-select:all;font-size:18px}.lock .first .linkb{color:inherit;min-height:44px;display:block;margin-top:4px}
 body:not(.locked) .lock{display:none}
 body.locked{background:var(--band)}
 body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:none}
@@ -294,6 +296,15 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
 <div>
  <h1>Brain Insight</h1>
  <p id="lockTxt">Ton carnet est protégé par un code.</p>
+ <section class="first" id="first" aria-labelledby="firstT" hidden>
+  <h2 id="firstT"></h2>
+  <p id="firstTxt"></p>
+  <div id="firstInv" hidden><p>Copie d'abord ton invitation. Tu la colleras dans l'app, dans « Préparer un rendez-vous ».</p><p><b id="firstCode"></b></p></div>
+  <button type="button" class="ghost" id="firstCopy"></button>
+  <p id="firstMsg" role="status"></p>
+  <ol class="steps" id="firstSteps"></ol>
+  <button type="button" class="linkb" id="firstSkip">Continuer ici sans installer</button>
+ </section>
  <form id="lockForm" autocomplete="off">
   <label for="pin" id="pinLbl">Code d'accès</label>
   <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" required>
@@ -414,6 +425,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
 <dialog id="inst"><div class="dl">
  <h2>Installer Brain Insight</h2>
  <p>Une fois installée, l'app s'ouvre comme une application, depuis ton écran d'accueil ou ton ordinateur, même sans connexion.</p>
+ <p id="instKeep" hidden><b>Ton carnet actuel ne suit pas dans l'app installée.</b> Avant d'installer, enregistre une sauvegarde dans Réglages. Tu l'importeras ensuite dans l'app.</p>
  <div id="instMine"></div>
  <details style="margin-top:12px"><summary>Autres appareils</summary><div id="instAll"></div></details>
  <div class="row"><button class="primary" type="button" id="instClose">Compris</button></div>
@@ -430,6 +442,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <form id="aiForm" autocomplete="off">
   <div id="aiCodeBox"><label for="aiCode" style="display:block;font-weight:700;margin:16px 0 4px">Mon invitation</label>
   <input id="aiCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Colle ton lien ou ton code">
+  <p class="msg" style="margin:6px 0">Sans invitation, tout le reste du carnet est gratuit et complet.</p>
   <p class="msg" style="margin:6px 0">L'Éclairage est en test, sur invitation.</p>
   <p class="msg" id="aiAsk" style="margin:6px 0" hidden>Pas de code, ou code perdu ? <a id="aiAskLink">Demander mon code par email</a>. Si rien ne s'ouvre, écris à <b id="aiAskAddr" style="user-select:all;overflow-wrap:anywhere"></b>. N'y mets rien sur ta santé.</p></div>
   <p class="msg" id="aiDlgMsg" role="alert" style="color:var(--acc);font-weight:600"></p>
@@ -914,6 +927,7 @@ async function aiCall(from,signal,onText){
 const AI_ERR={refus:'Cette période n\'a pas pu être lue par le service d\'Éclairage. Ta synthèse ci-dessous reste utilisable.',
  long:'L\'Éclairage n\'a pas pu être terminé. Réessaie, ou choisis une période plus courte.',
  code:'Cette invitation n\'est pas reconnue ou n\'est plus active. Demande un nouveau lien à la personne qui t\'a invité·e.',
+ expire:'Ta période de test de l\'Éclairage est terminée. Ton carnet et ta synthèse restent gratuits, et rien n\'est effacé.',
  quota:'Tu as utilisé tous les Éclairages de ton invitation. Ta synthèse ci-dessous reste disponible.',
  complet:'Tous les Éclairages prévus ce mois-ci pour le test ont été utilisés. Ta synthèse ci-dessous reste disponible.',
  charge:'Le service est très demandé en ce moment. Réessaie dans quelques minutes, cet essai n\'est pas décompté.',
@@ -937,7 +951,7 @@ async function runAi(){
   if(job!==j)return;
   target[j.who]={text,from,to:TODAY,at:TODAY};if(target===analyses)persistLocal();
   msg='Éclairage terminé. Relis-le avant de le partager.';
- }catch(e){msg=e.name==='AbortError'?'Éclairage arrêté.':aiError(e);if(e.message==='code'){ai={};persistLocal()}}
+ }catch(e){msg=e.name==='AbortError'?'Éclairage arrêté.':aiError(e);if(e.message==='code'||e.message==='expire'){ai={};persistLocal()}}
  if(job!==j)return; // verrouillage ou changement de données entre-temps
  job=null;aiSay(msg);renderAi();
 }
@@ -1028,6 +1042,7 @@ function lockUi(){$('#pin').value='';$('#pin2').value='';$('#lockErr').textConte
  if(creating){$('#lockTxt').textContent='Bienvenue. Choisis un code de 4 à 8 chiffres pour protéger ton carnet.';$('#pinLbl').textContent='Nouveau code';$('#pin2Box').hidden=false;$('#lockBtn').textContent='Créer mon carnet';$('#resetAll').hidden=true}
  else{$('#lockTxt').textContent='Ton carnet est protégé par un code.';$('#pinLbl').textContent='Code d\'accès';$('#pin2Box').hidden=true;$('#lockBtn').textContent='Ouvrir';$('#resetAll').hidden=false}}
 takeInvite();lockUi();
+addEventListener('hashchange',()=>renderFirst());
 if(!window.crypto||!crypto.subtle){$('#lockErr').textContent='Ce navigateur ne permet pas le chiffrement. Ouvre l\'app en https dans un navigateur récent.';$('#lockBtn').disabled=true}
 $('#lockForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pin').value.trim();
  if(!/^\d{4,8}$/.test(pin)){$('#lockErr').textContent='Le code doit faire 4 à 8 chiffres.';return}
@@ -1041,7 +1056,7 @@ $('#lockForm').onsubmit=async e=>{e.preventDefault();const pin=$('#pin').value.t
   afterUnlock()
  }catch(err){$('#lockErr').textContent='Impossible d\'ouvrir le carnet sur cet appareil.'}
  finally{$('#lockBtn').disabled=false}};
-function afterUnlock(){document.body.classList.remove('locked');$('#pin').value='';$('#pin2').value='';
+function afterUnlock(){document.body.classList.remove('locked');renderFirst();$('#pin').value='';$('#pin2').value='';
  $('#questions').value=questions;setSince();renderPlan();useInvite();load(TODAY);show(location.hash.slice(1)||'jour')}
 function lock(){if(document.body.classList.contains('locked'))return;dropJob();if(noteT)commit();key=null;store={};plan={};questions='';rdv={};ai={};analyses={};demoAnalyses={};demo=null;$('#demoBar').hidden=true;
  $('#summary').textContent='';$('#print').innerHTML='';$('#reperes').innerHTML='';$('#recap').innerHTML='';$('#finRep').innerHTML='';$('#saveMsg').textContent='';$('#aiOut').textContent='';$('#aiSafe').innerHTML='';$('#aiPreview').textContent='';$('#aiCode').value='';$('#trendBody').innerHTML='';$('#planF').innerHTML='';$('#note').value='';$('#questions').value='';
@@ -1050,14 +1065,14 @@ $('#lockNow').onclick=lock;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();if(noteT)commit()}else if(hiddenAt&&Date.now()-hiddenAt>120000){lock();if(iso(new Date())!==TODAY)chain.then(()=>location.reload())}}); // un nouveau jour a commencé : repartir à la bonne date
 let armed=false;
 $('#resetAll').onclick=()=>{if(!armed){armed=true;$('#resetAll').textContent='Touche encore pour effacer définitivement toutes les données de cet appareil';setTimeout(()=>{armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer'},6000);return}
- localStorage.removeItem(VK);creating=true;armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer';lockUi()};
+ localStorage.removeItem(VK);creating=true;armed=false;$('#resetAll').textContent='Code oublié : tout effacer et recommencer';lockUi();renderFirst()};
 
 // ---------- installation ----------
 let deferred=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ua=navigator.userAgent;
 const OS=/iphone|ipod/i.test(ua)?'iphone':/ipad/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1)?'ipad':/android/i.test(ua)?'android':/macintosh/i.test(ua)&&/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua)?'macsafari':'desktop';
-const HOW={iphone:['Sur iPhone (Safari)',['Touche le bouton Partager, le carré avec une flèche vers le haut, en bas de l\'écran.','Choisis « Sur l\'écran d\'accueil ».','Touche « Ajouter ». L\'icône Brain Insight apparaît sur ton écran d\'accueil.']],
+const HOW={iphone:['Sur iPhone (Safari)',['Touche le bouton Partager, le carré avec une flèche vers le haut. Si tu ne le vois pas, touche d\'abord ⋯.','Choisis « Sur l\'écran d\'accueil ».','Touche « Ajouter ». L\'icône Brain Insight apparaît sur ton écran d\'accueil.']],
  ipad:['Sur iPad (Safari)',['Touche le bouton Partager en haut à droite.','Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».']],
  android:['Sur Android (Chrome)',['Touche le menu ⋮ en haut à droite.','Choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».','Confirme avec « Installer ».']],
  desktop:['Sur ordinateur (Chrome ou Edge)',['Clique sur l\'icône d\'installation à droite de la barre d\'adresse (un écran avec une flèche).','Ou ouvre le menu ⋮ puis « Installer Brain Insight ».']],
@@ -1070,6 +1085,24 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 addEventListener('appinstalled',()=>{instBtns.forEach(b=>b.hidden=true);deferred=null});
 instBtns.forEach(b=>b.onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r&&r.outcome==='accepted')return}
  try{$('#inst').showModal()}catch(e){$('#inst').setAttribute('open','')}});
+// Avant de créer un carnet : sur iPhone et iPad, l'app installée ne partage pas les données du navigateur.
+// Dans le navigateur interne de Facebook ou d'Instagram, on ne peut pas installer et le carnet y resterait isolé.
+const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger/i.test(ua),ios=OS==='iphone'||OS==='ipad';
+let firstSkip=false;
+function renderFirst(){const on=creating&&!standalone&&!firstSkip&&(inApp||ios)&&document.body.classList.contains('locked');
+ $('#first').hidden=!on;$('#lockForm').hidden=on;$('#lockTxt').hidden=on;$('#instKeep').hidden=creating||!ios;
+ instBtns.forEach(b=>{if(b.closest('#lock'))b.hidden=on||standalone});
+ if(!on)return;
+ const nav=ios?'Safari':'Chrome';
+ $('#firstT').textContent=inApp?`Ouvre d'abord l'app dans ${nav}`:'Installe d\'abord l\'app';
+ $('#firstTxt').textContent=inApp?'Tu es dans le navigateur de Facebook ou d\'Instagram. Un carnet créé ici ne te suivrait pas ailleurs.':'Fais-le avant de créer ton code : un carnet commencé ici ne passe pas dans l\'app installée.';
+ $('#firstSteps').innerHTML=(inApp?[`Copie le lien avec le bouton ci-dessus.`,`Ouvre ${nav} et colle le lien dans la barre d\'adresse.`]:[...HOW[OS][1],'Ouvre Brain Insight depuis cette icône, puis crée ton code.']).map(t=>`<li>${t}</li>`).join('');
+ $('#firstInv').hidden=inApp||!invite;$('#firstCode').textContent=invite;
+ $('#firstCopy').hidden=!inApp&&!invite;$('#firstCopy').textContent=inApp?'Copier le lien':'Copier mon invitation';$('#firstMsg').textContent=''}
+$('#firstCopy').onclick=async()=>{const t=inApp?location.origin+location.pathname+(invite?'#invite='+invite:''):invite;
+ try{await navigator.clipboard.writeText(t);$('#firstMsg').textContent='Copié.'}catch(e){$('#firstMsg').textContent=t}};
+$('#firstSkip').onclick=()=>{firstSkip=true;renderFirst();$('#pin').focus()};
+renderFirst();
 $('#instClose').onclick=()=>$('#inst').close();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
