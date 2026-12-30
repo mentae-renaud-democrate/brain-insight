@@ -20,7 +20,7 @@ Brain Insight ne pose pas de diagnostic et ne remplace pas l'avis des soignants.
 
 ## Installation
 
-Ouvrir le lien de l'app dans le navigateur du téléphone, puis « Installer l'app » (Android) ou Partager > « Sur l'écran d'accueil » (iPhone).
+Ouvrir le lien de l'app dans le navigateur du téléphone, puis « Installer l'app » (Android) ou Partager > « Sur l'écran d'accueil » (iPhone). Sur iPhone et iPad, installer avant de créer son code : l'app installée ne reprend pas les données de Safari.
 
 ## Polices
 
@@ -31,3 +31,4 @@ Figtree et Bricolage Grotesque, hébergées dans `fonts/` (licence OFL) : ouvrir
 - Base : `supabase/migrations`. Fonction : `supabase/functions/analyse`, déployée sans vérification JWT (elle vérifie elle-même le code d'invitation).
 - Secret à définir : `ANTHROPIC_API_KEY`.
 - Invitation : une ligne dans `acces_analyse` avec le SHA-256 d'un code `BI-XXXXX-XXXXX-XXXXX` (lettres et chiffres 2 à 9), puis le lien `…/brain-insight/#invite=CODE`. Pour couper un accès : `actif = false`.
+- Durée : `duree_mois = 2` ferme l'invitation deux mois après le premier Éclairage. Vide : pas de limite de temps. Le carnet reste gratuit dans tous les cas.
