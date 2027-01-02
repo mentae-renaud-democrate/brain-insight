@@ -492,16 +492,15 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
   <label class="fld">Le message<small id="envNote"></small><textarea id="envCorps" rows="12"></textarea></label></div>
  <div class="etape"><h3>3. L'envoi</h3>
   <p>Adresse : <span class="adr" id="envAdr"></span></p>
-  <p id="envDeux" hidden>Deux façons d'envoyer : ton téléphone ne permet pas de joindre un PDF et de remplir l'adresse en même temps.</p>
-  <p id="envPdfT" style="margin-top:16px"><b>Avec le PDF</b></p>
   <p id="envHow"></p>
   <div class="row"><button class="primary" type="button" id="envShare">Envoyer avec le PDF</button><button class="ghost" type="button" id="envCopyAdr">Copier l'adresse</button></div>
-  <div id="envDirectBox" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line)"><p><b>Sans PDF</b></p><p>L'adresse est déjà remplie et ta synthèse est écrite dans le message. Il n'y a ni pièce jointe, ni courbe.</p>
-   <div class="row"><a class="ghost" id="envDirect" style="color:inherit;text-decoration:none">Ouvrir l'email sans PDF</a></div></div>
   <details class="plain" id="envAutre"><summary>Autre façon : joindre le document moi-même</summary>
    <p>Enregistre le document, puis ouvre l'email déjà adressé et rédigé, et ajoute le document en pièce jointe.</p>
    <div class="row"><button class="ghost" type="button" id="envSave">Enregistrer le document</button><a class="ghost" id="envMailto" style="color:inherit;text-decoration:none">Ouvrir l'email</a></div>
-   <p class="msg">Si ce soignant t'a déjà écrit dans Mon espace santé, tu peux aussi lui répondre là-bas en joignant le document.</p></details></div>
+   <p class="msg">Si ce soignant t'a déjà écrit dans Mon espace santé, tu peux aussi lui répondre là-bas en joignant le document.</p></details>
+  <details class="plain" id="envDirectBox"><summary>Sans PDF, avec l'adresse déjà remplie</summary>
+   <p>Toute ta synthèse est écrite dans le message. Il n'y a ni pièce jointe, ni courbe.</p>
+   <div class="row"><a class="ghost" id="envDirect" style="color:inherit;text-decoration:none">Ouvrir l'email sans PDF</a></div></details></div>
  <p class="msg" id="envSt" role="status" style="font-weight:600"></p>
  <p class="msg">Un email n'est pas toujours lu à temps. En cas d'urgence, appelle le <b>3114</b> ou le <b>15</b>.</p>
  <div class="row"><button class="ghost" type="button" id="envClose">Fermer</button></div>
@@ -969,17 +968,18 @@ $('#envBtn').onclick=()=>{const g=soignants[who];if(!g){openSoin(who);return}
  $('#envSafe').innerHTML=safeHtml();$('#envCode').textContent=g.code;$('#envMoi').value=soignants.moi||'';$('#envMoiBox').hidden=!!(soignants.moi||'').trim();$('#envAdr').textContent=g.mail;
  $('#envSans').checked=!!g.sans;$('#envSt').textContent='';$('#envAutre').open=!canShare();$('#envCorps').value=corps();modeEnv();makeDoc();openDlg($('#envDlg'))};
 function modeEnv(){const s=!!soignants[who].sans,p=canShare();
- $('#envAvec').hidden=s;$('#envDirectBox').hidden=!s;$('#envShare').hidden=!p;$('#envDeux').hidden=$('#envPdfT').hidden=!s;
- $('#envNote').textContent=s?'Si tu envoies sans PDF, ta synthèse s\'ajoutera en dessous':'Il n\'est pas verrouillé : n\'y mets rien sur ta santé';
+ $('#envAvec').hidden=s;$('#envDirectBox').hidden=!s;$('#envShare').hidden=!p;$('#envDirectBox').open=false;
+ $('#envNote').textContent=s?'Court, car tout est dans le PDF joint':'Il n\'est pas verrouillé : n\'y mets rien sur ta santé';
  $('#envHow').textContent=p?'Ta synthèse et ta courbe sont jointes. Choisis ton app d\'email : l\'adresse est copiée pour toi, appuie longuement dans « À », puis touche « Coller ».':'Ce navigateur ne peut pas joindre le document tout seul. Fais-le en deux gestes, ci-dessous.';
  mailto()}
 $('#envSans').onchange=e=>{const libre=$('#envCorps').value!==corps();soignants[who].sans=e.target.checked;persistLocal();if(!libre)$('#envCorps').value=corps();$('#envSt').textContent=libre?'Tu as modifié le message : vérifie ce qu\'il dit du code.':'';modeEnv();makeDoc()};
 const SUJET='Document pour notre rendez-vous';
-const corps=()=>{const g=soignants[who],moi=(soignants.moi||'').trim(),sig=(soignants.sig||'').trim();return `Bonjour${g.nom?' '+g.nom:''},\n\nAvant notre prochain rendez-vous, je vous transmets ${g.sans?'la synthèse de mon suivi, à lire si vous en avez le temps.':'un document à lire si vous en avez le temps.\n\nIl est en pièce jointe et s\'ouvre avec le code que je vous donne séparément.'}\n\nMerci et à bientôt${moi?',\n'+moi:'.'}${sig?'\n\n'+sig:''}`};
+const AVEC_PDF='Vous trouverez en pièce jointe la synthèse de mon suivi, pour préparer notre prochain rendez-vous.',SANS_PDF='Voici la synthèse de mon suivi, pour préparer notre prochain rendez-vous.';
+const corps=()=>{const g=soignants[who],moi=(soignants.moi||'').trim(),sig=(soignants.sig||'').trim();return `Bonjour${g.nom?' '+g.nom:''},\n\n${g.sans?AVEC_PDF:'Vous trouverez en pièce jointe un document pour préparer notre prochain rendez-vous.\n\nIl s\'ouvre avec le code que je vous donne séparément.'}\n\nMerci et à bientôt${moi?',\n'+moi:'.'}${sig?'\n\n'+sig:''}`};
 const canShare=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}};
 function mailto(){const g=soignants[who],lien=t=>`mailto:${encodeURIComponent(g.mail).replace('%40','@')}?subject=${encodeURIComponent(SUJET)}&body=${encodeURIComponent(t.replace(/\r?\n/g,'\r\n'))}`,m=$('#envCorps').value;
  $('#envMailto').href=lien(m);
- if(g.sans)$('#envDirect').href=lien(`${m.trim()}\n\n\n${summaryText().split('\n').slice(1).join('\n')}\n\nPréparé avec Brain Insight à partir de mon carnet. Repères calculés automatiquement, pas un avis médical.`);else $('#envDirect').removeAttribute('href')}
+ if(g.sans)$('#envDirect').href=lien(`${m.trim().replace(AVEC_PDF,SANS_PDF)}\n\n\n${summaryText().split('\n').slice(1).join('\n')}\n\nPréparé avec Brain Insight à partir de mon carnet. Repères calculés automatiquement, pas un avis médical.`);else $('#envDirect').removeAttribute('href')}
 // Préparé avant le geste d'envoi : les téléphones refusent un partage qui arrive trop tard après le toucher
 async function makeDoc(){const n=++envN,g=soignants[who],from=sinceDate(),es=range(from,TODAY);envDoc=null;['#envShare','#envSave'].forEach(b=>$(b).disabled=true);
  const {days,byD}=chart(es,from,TODAY),moi=(soignants.moi||'').trim();
