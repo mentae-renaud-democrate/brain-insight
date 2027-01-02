@@ -249,7 +249,6 @@ details.plain>summary{min-height:44px;display:flex;align-items:center;color:var(
 .code{display:block;font:700 25px/1.3 var(--disp);letter-spacing:.02em;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;white-space:nowrap}
 .etape{background:var(--soft);border-radius:16px;padding:16px;margin-top:12px}.etape h3{font-size:18px}.etape p{margin:4px 0 0}.etape .ghost{background:var(--card)}
 .coche{display:flex;gap:12px;align-items:flex-start;font-weight:650;cursor:pointer}.coche input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--act)}.coche small{display:block;font-weight:400;font-size:14.5px;color:var(--mute)}
-a.primary{display:inline-flex;align-items:center;text-decoration:none}
 .adr{font-weight:650;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 
 /* réglages */
@@ -473,8 +472,9 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
  <div class="row"><button class="primary" type="submit">Enregistrer</button><button class="ghost" type="button" id="soinClose">Annuler</button><button class="ghost" type="button" id="soinDel">Supprimer</button></div>
 </form></dialog>
 <dialog id="moiDlg" aria-labelledby="moiT"><form class="dl" id="moiForm" autocomplete="off">
- <h2 id="moiT">Mon prénom et mon nom</h2>
- <label class="fld" style="font-weight:400">Ils signent tes emails et figurent sur le document, pour que ton soignant sache de qui il vient.<input type="text" id="moiNom" maxlength="80" autocomplete="off"></label>
+ <h2 id="moiT">Mon nom et ma signature</h2>
+ <label class="fld">Mon prénom et mon nom<small>Ils signent tes emails et figurent sur le document, pour que ton soignant sache de qui il vient.</small><input type="text" id="moiNom" maxlength="80" autocomplete="off"></label>
+ <label class="fld">Sous mon nom, si je veux<small>Par exemple un téléphone ou un site. Tous ceux qui voient l'email peuvent le lire, même quand le document est verrouillé.</small><textarea id="moiSig" maxlength="400" rows="3"></textarea></label>
  <div class="row"><button class="primary" type="submit">Enregistrer</button><button class="ghost" type="button" id="moiClose">Annuler</button></div>
 </form></dialog>
 <dialog id="envDlg" aria-labelledby="envT"><div class="dl">
@@ -492,15 +492,15 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.demo{display:no
   <label class="fld">Le message<small id="envNote"></small><textarea id="envCorps" rows="12"></textarea></label></div>
  <div class="etape"><h3>3. L'envoi</h3>
   <p>Adresse : <span class="adr" id="envAdr"></span></p>
-  <div id="envDirectBox"><p>L'adresse, le message et ta synthèse sont déjà dans l'email. Vérifie l'adresse, puis envoie.</p>
-   <div class="row"><a class="primary" id="envDirect">Ouvrir l'email prêt à partir</a></div>
-   <p style="margin-top:16px"><b>Tu veux aussi la courbe ?</b> Elle est dans le document PDF.</p></div>
   <p id="envHow"></p>
-  <div class="row"><button class="primary" type="button" id="envShare"></button><button class="ghost" type="button" id="envCopyAdr">Copier l'adresse</button></div>
+  <div class="row"><button class="primary" type="button" id="envShare">Envoyer avec le PDF</button><button class="ghost" type="button" id="envCopyAdr">Copier l'adresse</button></div>
   <details class="plain" id="envAutre"><summary>Autre façon : joindre le document moi-même</summary>
    <p>Enregistre le document, puis ouvre l'email déjà adressé et rédigé, et ajoute le document en pièce jointe.</p>
    <div class="row"><button class="ghost" type="button" id="envSave">Enregistrer le document</button><a class="ghost" id="envMailto" style="color:inherit;text-decoration:none">Ouvrir l'email</a></div>
-   <p class="msg">Si ce soignant t'a déjà écrit dans Mon espace santé, tu peux aussi lui répondre là-bas en joignant le document.</p></details></div>
+   <p class="msg">Si ce soignant t'a déjà écrit dans Mon espace santé, tu peux aussi lui répondre là-bas en joignant le document.</p></details>
+  <details class="plain" id="envDirectBox"><summary>Sans PDF, avec l'adresse déjà remplie</summary>
+   <p>Toute ta synthèse est écrite dans le message. Il n'y a ni pièce jointe, ni courbe.</p>
+   <div class="row"><a class="ghost" id="envDirect" style="color:inherit;text-decoration:none">Ouvrir l'email sans PDF</a></div></details></div>
  <p class="msg" id="envSt" role="status" style="font-weight:600"></p>
  <p class="msg">Un email n'est pas toujours lu à temps. En cas d'urgence, appelle le <b>3114</b> ou le <b>15</b>.</p>
  <div class="row"><button class="ghost" type="button" id="envClose">Fermer</button></div>
@@ -944,9 +944,9 @@ const newCode=()=>[...crypto.getRandomValues(new Uint32Array(16))].map((x,i)=>(i
 const okSoin=g=>g&&typeof g.mail==='string'&&okMail(g.mail)?{nom:String(g.nom||'').slice(0,80),mail:g.mail.slice(0,254),code:/^(\d{4} ){3}\d{4}$/.test(g.code)?g.code:newCode(),sans:g.sans===true}:null;
 let soinW=null,envDoc=null,envN=0,envT=null;
 const openDlg=d=>{try{d.showModal()}catch(e){d.setAttribute('open','')}};
-function renderSoins(){$('#soins').innerHTML=`<button type="button" data-moi>Mon prénom et mon nom<small>${soignants.moi?esc(soignants.moi):'Pour signer tes emails, à remplir une seule fois'}</small></button>`+WHO.map(w=>{const g=soignants[w];return `<button type="button" data-w="${w}">${QUI[w].t}<small style="overflow-wrap:anywhere">${g?esc([g.nom,g.mail].filter(Boolean).join(', ')):'Ajouter son nom et son email'}</small></button>`}).join('')}
-$('#soins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)openSoin(b.dataset.w);else{$('#moiNom').value=soignants.moi||'';openDlg($('#moiDlg'))}};
-$('#moiForm').onsubmit=e=>{e.preventDefault();soignants.moi=$('#moiNom').value.replace(/\s+/g,' ').trim();persistLocal();renderSoins();$('#moiDlg').close()};
+function renderSoins(){$('#soins').innerHTML=`<button type="button" data-moi>Mon nom et ma signature<small>${soignants.moi?esc(soignants.moi):'Pour signer tes emails, à remplir une seule fois'}</small></button>`+WHO.map(w=>{const g=soignants[w];return `<button type="button" data-w="${w}">${QUI[w].t}<small style="overflow-wrap:anywhere">${g?esc([g.nom,g.mail].filter(Boolean).join(', ')):'Ajouter son nom et son email'}</small></button>`}).join('')}
+$('#soins').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.w)openSoin(b.dataset.w);else{$('#moiNom').value=soignants.moi||'';$('#moiSig').value=soignants.sig||'';openDlg($('#moiDlg'))}};
+$('#moiForm').onsubmit=e=>{e.preventDefault();soignants.moi=$('#moiNom').value.replace(/\s+/g,' ').trim();soignants.sig=$('#moiSig').value.trim();persistLocal();renderSoins();$('#moiDlg').close()};
 $('#moiClose').onclick=()=>$('#moiDlg').close();
 function renderEnv(){const g=soignants[who];$('#envMsg').textContent='';$('#envEdit').hidden=!g;
  $('#envTxt').innerHTML=g?`Ta synthèse et ta courbe, dans un email déjà rédigé pour <b>${esc(g.nom||QUI[who].ton)}</b>.`:`Enregistre l'email de ${QUI[who].ton} pour lui envoyer ta synthèse avant le rendez-vous.`;
@@ -968,17 +968,18 @@ $('#envBtn').onclick=()=>{const g=soignants[who];if(!g){openSoin(who);return}
  $('#envSafe').innerHTML=safeHtml();$('#envCode').textContent=g.code;$('#envMoi').value=soignants.moi||'';$('#envMoiBox').hidden=!!(soignants.moi||'').trim();$('#envAdr').textContent=g.mail;
  $('#envSans').checked=!!g.sans;$('#envSt').textContent='';$('#envAutre').open=!canShare();$('#envCorps').value=corps();modeEnv();makeDoc();openDlg($('#envDlg'))};
 function modeEnv(){const s=!!soignants[who].sans,p=canShare();
- $('#envAvec').hidden=s;$('#envDirectBox').hidden=!s;$('#envShare').hidden=!p;$('#envShare').className=s?'ghost':'primary';$('#envShare').textContent=s?'Envoyer le PDF avec la courbe':'Envoyer le document';
- $('#envNote').textContent=s?'Ta synthèse s\'ajoutera en dessous':'Il n\'est pas verrouillé : n\'y mets rien sur ta santé';
- $('#envHow').textContent=p?'Choisis ton app d\'email. Ton téléphone ne permet pas de remplir l\'adresse quand un document est joint : elle est copiée pour toi. Appuie longuement dans « À », puis touche « Coller ».':'Ce navigateur ne peut pas joindre le document tout seul. Fais-le en deux gestes, ci-dessous.';
+ $('#envAvec').hidden=s;$('#envDirectBox').hidden=!s;$('#envShare').hidden=!p;$('#envDirectBox').open=false;
+ $('#envNote').textContent=s?'Court, car tout est dans le PDF joint':'Il n\'est pas verrouillé : n\'y mets rien sur ta santé';
+ $('#envHow').textContent=p?'Ta synthèse et ta courbe sont jointes. Choisis ton app d\'email : l\'adresse est copiée pour toi, appuie longuement dans « À », puis touche « Coller ».':'Ce navigateur ne peut pas joindre le document tout seul. Fais-le en deux gestes, ci-dessous.';
  mailto()}
 $('#envSans').onchange=e=>{const libre=$('#envCorps').value!==corps();soignants[who].sans=e.target.checked;persistLocal();if(!libre)$('#envCorps').value=corps();$('#envSt').textContent=libre?'Tu as modifié le message : vérifie ce qu\'il dit du code.':'';modeEnv();makeDoc()};
 const SUJET='Document pour notre rendez-vous';
-const corps=()=>{const g=soignants[who],moi=(soignants.moi||'').trim();return `Bonjour${g.nom?' '+g.nom:''},\n\nAvant notre prochain rendez-vous, je vous transmets ${g.sans?'la synthèse de mon suivi, à lire si vous en avez le temps.':'un document à lire si vous en avez le temps.\n\nIl est en pièce jointe et s\'ouvre avec le code que je vous donne séparément.'}\n\nMerci et à bientôt${moi?',\n'+moi:'.'}`};
+const AVEC_PDF='Vous trouverez en pièce jointe la synthèse de mon suivi, pour préparer notre prochain rendez-vous.',SANS_PDF='Voici la synthèse de mon suivi, pour préparer notre prochain rendez-vous.';
+const corps=()=>{const g=soignants[who],moi=(soignants.moi||'').trim(),sig=(soignants.sig||'').trim();return `Bonjour${g.nom?' '+g.nom:''},\n\n${g.sans?AVEC_PDF:'Vous trouverez en pièce jointe un document pour préparer notre prochain rendez-vous.\n\nIl s\'ouvre avec le code que je vous donne séparément.'}\n\nMerci et à bientôt${moi?',\n'+moi:'.'}${sig?'\n\n'+sig:''}`};
 const canShare=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}};
 function mailto(){const g=soignants[who],lien=t=>`mailto:${encodeURIComponent(g.mail).replace('%40','@')}?subject=${encodeURIComponent(SUJET)}&body=${encodeURIComponent(t.replace(/\r?\n/g,'\r\n'))}`,m=$('#envCorps').value;
  $('#envMailto').href=lien(m);
- if(g.sans)$('#envDirect').href=lien(`${m.trim()}\n\n\n${summaryText().split('\n').slice(1).join('\n')}\n\nPréparé avec Brain Insight à partir de mon carnet. Repères calculés automatiquement, pas un avis médical.`);else $('#envDirect').removeAttribute('href')}
+ if(g.sans)$('#envDirect').href=lien(`${m.trim().replace(AVEC_PDF,SANS_PDF)}\n\n\n${summaryText().split('\n').slice(1).join('\n')}\n\nPréparé avec Brain Insight à partir de mon carnet. Repères calculés automatiquement, pas un avis médical.`);else $('#envDirect').removeAttribute('href')}
 // Préparé avant le geste d'envoi : les téléphones refusent un partage qui arrive trop tard après le toucher
 async function makeDoc(){const n=++envN,g=soignants[who],from=sinceDate(),es=range(from,TODAY);envDoc=null;['#envShare','#envSave'].forEach(b=>$(b).disabled=true);
  const {days,byD}=chart(es,from,TODAY),moi=(soignants.moi||'').trim();
@@ -1000,7 +1001,7 @@ $('#envSave').onclick=()=>envDoc&&save(envDoc.name,envDoc,envDoc.type);
 $('#envDirect').onclick=()=>{$('#envSt').textContent='Si l\'email ne s\'ouvre pas ou s\'il est incomplet, envoie plutôt le PDF.'};
 $('#envClose').onclick=()=>$('#envDlg').close();
 $('#envDlg').addEventListener('close',()=>{envN++;envDoc=null});
-function wipeEnv(){envN++;clearTimeout(envT);['#envQui','#envSafe','#envCode','#envAdr','#envTxt','#envSt','#soins'].forEach(k=>$(k).textContent='');['#envMoi','#envCorps','#soinNom','#soinMail'].forEach(k=>$(k).value='');$('#moiNom').value='';$('#envMailto').removeAttribute('href');$('#envDirect').removeAttribute('href')}
+function wipeEnv(){envN++;clearTimeout(envT);['#envQui','#envSafe','#envCode','#envAdr','#envTxt','#envSt','#soins'].forEach(k=>$(k).textContent='');['#envMoi','#envCorps','#soinNom','#soinMail'].forEach(k=>$(k).value='');$('#moiNom').value='';$('#moiSig').value='';$('#envMailto').removeAttribute('href');$('#envDirect').removeAttribute('href')}
 
 // ---------- Éclairage (analyse par IA) ----------
 // Le relais (supabase/functions/analyse) garde la clé de l'IA et la consigne. Il ne reçoit que la période demandée et n'enregistre rien.
@@ -1111,7 +1112,7 @@ $('#csvBtn').onclick=()=>{const es=Object.values(store).sort((a,b)=>a.date<b.dat
  save(`brain-insight-${TODAY}.csv`,'﻿'+[H,...rows].map(r=>r.map(csvq).join(',')).join('\n'),'text/csv')};
 $('#jsonBtn').onclick=()=>save(`brain-insight-sauvegarde-${TODAY}.json`,JSON.stringify({version:1,entries:store,plan,questions,rdv,analyses,soignants},null,1),'application/json');
 $('#imp').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text());const en=j.entries||j;let k=0;if(j.plan&&typeof j.plan==='object'){plan=Object.assign({},j.plan,plan);renderPlan()}
- for(const w of WHO){const d=j.rdv&&j.rdv[w],a=j.analyses&&j.analyses[w],ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x),g=okSoin(j.soignants&&j.soignants[w]);if(!rdv[w]&&ok(d))rdv[w]=d;if(!soignants[w]&&g)soignants[w]=g;if(!analyses[w]&&a&&typeof a.text==='string'&&ok(a.from)&&ok(a.to)&&ok(a.at))analyses[w]=a}if(!soignants.moi&&j.soignants&&typeof j.soignants.moi==='string')soignants.moi=j.soignants.moi.slice(0,80);renderSoins();setSince();
+ for(const w of WHO){const d=j.rdv&&j.rdv[w],a=j.analyses&&j.analyses[w],ok=x=>/^\d{4}-\d{2}-\d{2}$/.test(x),g=okSoin(j.soignants&&j.soignants[w]);if(!rdv[w]&&ok(d))rdv[w]=d;if(!soignants[w]&&g)soignants[w]=g;if(!analyses[w]&&a&&typeof a.text==='string'&&ok(a.from)&&ok(a.to)&&ok(a.at))analyses[w]=a}if(!soignants.moi&&j.soignants&&typeof j.soignants.moi==='string')soignants.moi=j.soignants.moi.slice(0,80);if(!soignants.sig&&j.soignants&&typeof j.soignants.sig==='string')soignants.sig=j.soignants.sig.slice(0,400);renderSoins();setSince();
  for(const [d,v] of Object.entries(en)){if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&v&&typeof v.mood==='number'){store[d]=Object.assign(blank(d),v,{date:d});if(!v.v)delete store[d].v;saveRemote(store[d]);k++}}
  persistLocal();$('#storeMsg').textContent=`${k} journée(s) importée(s).`;load(f.date);refresh()}catch(err){$('#storeMsg').textContent='Ce fichier ne ressemble pas à une sauvegarde Brain Insight.'}e.target.value=''};
 
