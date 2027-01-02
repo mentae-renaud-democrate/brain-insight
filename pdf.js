@@ -1,4 +1,4 @@
-// Document PDF verrouillé par un code, fabriqué sur l'appareil, sans service ni bibliothèque.
+// Document PDF, verrouillé par un code sauf choix contraire, fabriqué sur l'appareil, sans service ni bibliothèque.
 // Chiffrement : AES-256 du format PDF 2.0 (ISO 32000-2, révision 6), lu par les lecteurs PDF courants.
 (()=>{
 const LARG={ // largeurs Helvetica, caractères 32 à 255 de WinAnsi
@@ -37,7 +37,7 @@ async function serrure(mdpU,mdpO){const cle=hasard(32),zero=new Uint8Array(16),r
  const Perms=await aesNu(cle,zero,joindre(Uint8Array.of(0xfc,255,255,255,255,255,255,255),te.encode('Tadb'),hasard(4)));
  return{cle,dict:`<</Filter/Standard/V 5/R 6/Length 256/CF<</StdCF<</Type/CryptFilter/CFM/AESV3/AuthEvent/DocOpen/Length 32>>>>/StmF/StdCF/StrF/StdCF/P -4/EncryptMetadata true/U${hex(U)}/UE${hex(UE)}/O${hex(O)}/OE${hex(OE)}/Perms${hex(Perms)}>>`}}
 
-// d : {titre, sous:[lignes], jours:[{mood,sleepH,rud}|null], reperes:[3 dates], couleurs:[11], texte, pied}. code : chiffres.
+// d : {titre, sous:[lignes], jours:[{mood,sleepH,rud}|null], reperes:[3 dates], couleurs:[11], texte, pied}. code : chiffres, ou null.
 window.pdfVerrouille=async(d,code)=>{
  const PW=595,PH=842,M=48,LG=PW-2*M,pages=[];let c='',y=0;
  const page=()=>{if(c)pages.push(c);c='';y=PH-M};
@@ -69,17 +69,17 @@ window.pdfVerrouille=async(d,code)=>{
   else para(l,'F1',10.5,ENC)});
  pages.push(c);
  pages.forEach((_,i)=>{c='';ecrire(M,M-14,d.pied,'F1',8,GRIS);const t=`${i+1} / ${pages.length}`;ecrire(PW-M-larg(t,'F1',8),M-14,t,'F1',8,GRIS);pages[i]+=c});
- // assemblage ; le code marche avec ou sans espaces
- const nu=code.replace(/\D/g,''),{cle,dict}=await serrure(te.encode(nu),te.encode(nu.replace(/(.{4})(?=.)/g,'$1 ')));
+ // assemblage ; le code marche avec ou sans espaces. Sans code : PDF ordinaire, à la demande de la personne
+ const nu=(code||'').replace(/\D/g,''),{cle,dict}=code==null?{cle:null,dict:'null'}:await serrure(te.encode(nu),te.encode(nu.replace(/(.{4})(?=.)/g,'$1 ')));
  const obj=[brut('<</Type/Catalog/Pages 2 0 R/Extensions<</ADBE<</BaseVersion/1.7/ExtensionLevel 8>>>>>>'),
   brut(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>`${6+2*i} 0 R`).join(' ')}]>>`),
   ...['Helvetica','Helvetica-Bold'].map(f=>brut(`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)),brut(dict)];
- for(let i=0;i<pages.length;i++){const iv=hasard(16),ct=joindre(iv,await aes(cle,iv,brut(pages[i])));
+ for(let i=0;i<pages.length;i++){const iv=hasard(16),ct=cle?joindre(iv,await aes(cle,iv,brut(pages[i]))):brut(pages[i]);
   obj.push(brut(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7+2*i} 0 R>>`),
    joindre(brut(`<</Length ${ct.length}>>\nstream\n`),ct,brut('\nendstream')))}
  const m=[brut('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n')],pos=[];let p=m[0].length;const add=u=>{m.push(u);p+=u.length};
  obj.forEach((o,i)=>{pos.push(p);add(brut(`${i+1} 0 obj\n`));add(o);add(brut('\nendobj\n'))});
  const xr=p,id=hex(hasard(16));
- add(brut(`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${obj.length+1}/Root 1 0 R/Encrypt 5 0 R/ID[${id}${id}]>>\nstartxref\n${xr}\n%%EOF\n`));
+ add(brut(`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${obj.length+1}/Root 1 0 R${cle?'/Encrypt 5 0 R':''}/ID[${id}${id}]>>\nstartxref\n${xr}\n%%EOF\n`));
  return new Blob(m,{type:'application/pdf'})};
 })();
